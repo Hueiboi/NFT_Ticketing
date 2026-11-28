@@ -30,9 +30,15 @@ import { EntryGate } from "./tabs/EntryGate";
 import { CreateEvent } from "./tabs/CreateEvent";
 import { MyEvents } from "./tabs/MyEvents";
 
-const HARDHAT_NETWORK_ID = "31337";
-const HARDHAT_CHAIN_HEX = "0x7a69";
-const LOCAL_RPC_URL = "http://127.0.0.1:8545";
+const NETWORK_ID = process.env.REACT_APP_CHAIN_ID || "31337";
+const CHAIN_HEX = `0x${Number(NETWORK_ID).toString(16)}`;
+const NETWORK_NAME = process.env.REACT_APP_CHAIN_NAME || "Hardhat Local";
+const CURRENCY_SYMBOL = process.env.REACT_APP_CURRENCY_SYMBOL || "ETH";
+const EVENT_CREATOR_ADDRESS =
+  process.env.REACT_APP_EVENT_CREATOR_ADDRESS || contractAddress.EventCreator;
+const LOCAL_RPC_URL = process.env.REACT_APP_RPC_URL
+  ? new URL(process.env.REACT_APP_RPC_URL, window.location.origin).href
+  : "http://127.0.0.1:8545";
 
 function getRpcErrorMessage(error) {
   if (error?.code === 4001 || error?.code === "ACTION_REJECTED") {
@@ -198,7 +204,7 @@ export function Dapp() {
         if (requestId === eventsRequestIdRef.current) {
           setRpcConnected(false);
           setRpcError(
-            "Không thể kết nối Hardhat Local (http://127.0.0.1:8545). Hãy đảm bảo đã chạy `npx hardhat node` và `scripts/deploy.js`."
+            `Không thể kết nối ${NETWORK_NAME} (${LOCAL_RPC_URL}). Hãy kiểm tra RPC URL và địa chỉ contract đã cấu hình.`
           );
           setEventsLoading(false);
         }
@@ -214,7 +220,7 @@ export function Dapp() {
     if (!selectedAddress) {
       const readProvider = new ethers.providers.JsonRpcProvider(LOCAL_RPC_URL);
       const readCreator = new ethers.Contract(
-        contractAddress.EventCreator,
+        EVENT_CREATOR_ADDRESS,
         EventCreatorArtifact.abi,
         readProvider
       );
@@ -233,7 +239,7 @@ export function Dapp() {
 
     const web3Provider = new ethers.providers.Web3Provider(window.ethereum);
     const signerCreator = new ethers.Contract(
-      contractAddress.EventCreator,
+      EVENT_CREATOR_ADDRESS,
       EventCreatorArtifact.abi,
       web3Provider.getSigner(0)
     );
@@ -291,14 +297,14 @@ export function Dapp() {
   async function ensureLocalNetwork() {
     const chainIdHex = await window.ethereum.request({ method: "eth_chainId" });
     if (
-      (chainIdHex && chainIdHex.toLowerCase() !== HARDHAT_CHAIN_HEX) ||
+      (chainIdHex && chainIdHex.toLowerCase() !== CHAIN_HEX) ||
       (window.ethereum.networkVersion &&
-        window.ethereum.networkVersion !== HARDHAT_NETWORK_ID)
+        window.ethereum.networkVersion !== NETWORK_ID)
     ) {
       try {
         await window.ethereum.request({
           method: "wallet_switchEthereumChain",
-          params: [{ chainId: HARDHAT_CHAIN_HEX }],
+          params: [{ chainId: CHAIN_HEX }],
         });
       } catch (switchError) {
         if (switchError?.code === 4902) {
@@ -306,10 +312,14 @@ export function Dapp() {
             method: "wallet_addEthereumChain",
             params: [
               {
-                chainId: HARDHAT_CHAIN_HEX,
-                chainName: "Localhost 8545",
+                chainId: CHAIN_HEX,
+                chainName: NETWORK_NAME,
                 rpcUrls: [LOCAL_RPC_URL],
-                nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+                nativeCurrency: {
+                  name: CURRENCY_SYMBOL,
+                  symbol: CURRENCY_SYMBOL,
+                  decimals: 18,
+                },
               },
             ],
           });
