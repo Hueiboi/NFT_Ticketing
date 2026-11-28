@@ -39,10 +39,23 @@ const EVENT_CREATOR_ADDRESS =
 const LOCAL_RPC_URL = process.env.REACT_APP_RPC_URL
   ? new URL(process.env.REACT_APP_RPC_URL, window.location.origin).href
   : "http://127.0.0.1:8545";
+const CONFIG_ERROR =
+  process.env.NODE_ENV === "production" &&
+  (!process.env.REACT_APP_RPC_URL ||
+    !process.env.REACT_APP_CHAIN_ID ||
+    !process.env.REACT_APP_EVENT_CREATOR_ADDRESS)
+    ? "Thiếu cấu hình blockchain: đặt REACT_APP_RPC_URL, REACT_APP_CHAIN_ID và REACT_APP_EVENT_CREATOR_ADDRESS trên Render rồi chọn Save, rebuild, and deploy."
+    : "";
 
 function getRpcErrorMessage(error) {
   if (error?.code === 4001 || error?.code === "ACTION_REJECTED") {
     return "Bạn đã từ chối yêu cầu trên MetaMask.";
+  }
+  const rpcMessage = [error?.message, error?.data?.message, error?.error?.message]
+    .filter(Boolean)
+    .join(" ");
+  if (/too many errors|too many requests|rate limit|\b429\b/i.test(rpcMessage)) {
+    return "RPC đang bị giới hạn hoặc lỗi liên tiếp. Kiểm tra/đổi RPC của mạng đang chọn trong MetaMask rồi thử lại. RPC của MetaMask có thể khác REACT_APP_RPC_URL trên Render.";
   }
   if (error?.reason) {
     return String(error.reason);
@@ -216,6 +229,12 @@ export function Dapp() {
   useEffect(() => {
     selectedAddressRef.current = selectedAddress;
     setEventsLoading(true);
+    if (CONFIG_ERROR) {
+      setRpcError(CONFIG_ERROR);
+      setRpcConnected(false);
+      setEventsLoading(false);
+      return;
+    }
 
     if (!selectedAddress) {
       const readProvider = new ethers.providers.JsonRpcProvider(LOCAL_RPC_URL);
@@ -248,15 +267,24 @@ export function Dapp() {
     eventCreatorRef.current = signerCreator;
     setEventCreator(signerCreator);
 
-    updateBalance(selectedAddress, web3Provider).catch(() => {});
     getEventsData(selectedAddress, web3Provider, signerCreator);
 
-    const pollInterval = setInterval(() => {
-      updateBalance(selectedAddress, web3Provider).catch(() => {});
-    }, 1000);
+    let cancelled = false;
+    let pollTimeout;
+    const pollBalance = async () => {
+      let delay = 15000;
+      try {
+        await updateBalance(selectedAddress, web3Provider);
+      } catch {
+        delay = 60000;
+      }
+      if (!cancelled) pollTimeout = setTimeout(pollBalance, delay);
+    };
+    pollBalance();
 
     return () => {
-      clearInterval(pollInterval);
+      cancelled = true;
+      clearTimeout(pollTimeout);
       eventsRequestIdRef.current += 1;
     };
   }, [selectedAddress, updateBalance, getEventsData]);
@@ -331,6 +359,10 @@ export function Dapp() {
   }
 
   async function connectWallet() {
+    if (CONFIG_ERROR) {
+      setNetworkError(CONFIG_ERROR);
+      return null;
+    }
     if (typeof window === "undefined" || window.ethereum === undefined) {
       setNetworkError(
         "Chưa phát hiện ví MetaMask trên trình duyệt. Hãy cài extension MetaMask (metamask.io/download) rồi tải lại trang."
