@@ -15,6 +15,18 @@ async function main() {
 
   // ethers is available in the global scope
   const [deployer] = await ethers.getSigners();
+  if (!deployer) {
+    throw new Error("Chưa đặt SEPOLIA_PRIVATE_KEY cho ví deploy trong terminal này.");
+  }
+  if (network.name === "sepolia") {
+    const { chainId } = await ethers.provider.getNetwork();
+    if (chainId !== 11155111) {
+      throw new Error("RPC không trỏ tới Sepolia (11155111).");
+    }
+    if ((await deployer.getBalance()).isZero()) {
+      throw new Error("Ví deploy chưa có Sepolia ETH. Nhận ETH test từ faucet trước khi deploy.");
+    }
+  }
   console.log(
     "Deploying the contracts with the account:",
     await deployer.getAddress()
@@ -25,6 +37,10 @@ async function main() {
   const eventCreator = await EventCreator.deploy();
   await eventCreator.deployed();
   console.log("EventCreator address:", eventCreator.address);
+  if (network.name === "sepolia") {
+    console.log("Render: REACT_APP_EVENT_CREATOR_ADDRESS=" + eventCreator.address);
+    console.log("Explorer: https://sepolia.etherscan.io/address/" + eventCreator.address);
+  }
 
   // We also save the contract's artifacts and address in the frontend directory
   saveFrontendFiles(eventCreator);
