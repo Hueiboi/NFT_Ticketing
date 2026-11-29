@@ -24,7 +24,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { QrScanner } from "../QrScanner";
-import { assertQrFresh, qrErrorMessage, verifyTicketQr } from "../../utils/ticketQr";
+import { assertQrFresh, getGateContract, qrErrorMessage, verifyTicketQr } from "../../utils/ticketQr";
 
 export function EntryGate({
   isActive,
@@ -100,15 +100,19 @@ export function EntryGate({
 
     try {
       dismissTransactionError();
+      const gateContract = await getGateContract(eventItem.contract, activeAddress);
+      if (!isCurrent()) return;
       const payload = await verifyTicketQr(
         scannedRaw,
-        eventItem.contract,
+        gateContract,
         activeAddress
       );
       if (!isCurrent()) return;
 
+      const signingContract = await getGateContract(gateContract, activeAddress);
+      if (!isCurrent()) return;
       assertQrFresh(payload);
-      const tx = await eventItem.contract.useTicket(payload.tokenId);
+      const tx = await signingContract.useTicket(payload.tokenId);
       setTxBeingSent(tx.hash);
 
       const receipt = await tx.wait();

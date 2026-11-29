@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import { assertQrFresh, createTicketQr, parseTicketQr, QR_TTL_MS, ticketQrMessage, verifyTicketQr } from "./ticketQr";
+import { assertQrFresh, createTicketQr, getGateContract, parseTicketQr, QR_TTL_MS, ticketQrMessage, verifyTicketQr } from "./ticketQr";
 
 const wallet = new ethers.Wallet("0x" + "01".padStart(64, "0"));
 const other = new ethers.Wallet("0x" + "02".padStart(64, "0"));
@@ -19,6 +19,34 @@ beforeEach(() => {
   };
 });
 afterEach(() => jest.restoreAllMocks());
+
+test.each([undefined, "", "0xstaff"])("invalid gate wallet %s is rejected before RPC reads", async (account) => {
+  await expect(verifyTicketQr("{}", contract, account)).rejects.toThrow(/địa chỉ ví/);
+  expect(contract.ownerOf).not.toHaveBeenCalled();
+});
+
+test("gate binds signer to the connected address rather than account index", async () => {
+  const signer = {};
+  const provider = {
+    listAccounts: jest.fn().mockResolvedValue([wallet.address, other.address]),
+    getSigner: jest.fn().mockReturnValue(signer),
+  };
+  contract.signer = { provider };
+  contract.connect = jest.fn().mockReturnValue(contract);
+  await expect(getGateContract(contract, other.address)).resolves.toBe(contract);
+  expect(provider.getSigner).toHaveBeenCalledWith(other.address);
+  expect(contract.connect).toHaveBeenCalledWith(signer);
+});
+
+test("gate rejects a wallet whose site permission was removed", async () => {
+  const provider = {
+    listAccounts: jest.fn().mockResolvedValue([]),
+    getSigner: jest.fn(),
+  };
+  contract.signer = { provider };
+  await expect(getGateContract(contract, other.address)).rejects.toThrow(/ngắt kết nối/);
+  expect(provider.getSigner).not.toHaveBeenCalled();
+});
 
 async function signed(overrides = {}, signer = wallet) {
   const payload = { contractAddress: address, tokenId: 0, timestamp: now, ...overrides };

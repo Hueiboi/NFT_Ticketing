@@ -127,7 +127,7 @@ export function Dapp() {
       const requestId = ++eventsRequestIdRef.current;
       try {
         const eventAddresses = await creator.getEvents();
-        const contractRunner = addr ? provider.getSigner(0) : provider;
+        const contractRunner = addr ? provider.getSigner(addr) : provider;
         const currentUser = addr ? addr.toLowerCase() : null;
         const eventsData = [];
 
@@ -260,7 +260,7 @@ export function Dapp() {
     const signerCreator = new ethers.Contract(
       EVENT_CREATOR_ADDRESS,
       EventCreatorArtifact.abi,
-      web3Provider.getSigner(0)
+      web3Provider.getSigner(selectedAddress)
     );
 
     providerRef.current = web3Provider;
@@ -392,7 +392,7 @@ export function Dapp() {
     return new ethers.Contract(
       eventAddr,
       EventArtifact.abi,
-      web3Provider.getSigner(0)
+      web3Provider.getSigner(selectedAddress)
     );
   }
 

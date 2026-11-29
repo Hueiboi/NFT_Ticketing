@@ -23,7 +23,18 @@ async function main() {
     if (chainId !== 11155111) {
       throw new Error("RPC không trỏ tới Sepolia (11155111).");
     }
-    if ((await deployer.getBalance()).isZero()) {
+    const deployerAddress = await deployer.getAddress();
+    if (deployerAddress.toLowerCase() === "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266") {
+      throw new Error(
+        "Đang dùng tài khoản mẫu Hardhat 0xf39F…2266 có private key công khai. " +
+        "Hãy dùng ví test riêng và nhận Sepolia ETH vào ví đó trước khi deploy."
+      );
+    }
+    const balance = await deployer.getBalance();
+    console.log("Network: Sepolia (11155111)");
+    console.log("Deployer:", deployerAddress);
+    console.log("Balance:", ethers.utils.formatEther(balance), "Sepolia ETH");
+    if (balance.isZero()) {
       throw new Error("Ví deploy chưa có Sepolia ETH. Nhận ETH test từ faucet trước khi deploy.");
     }
   }
