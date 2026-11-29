@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ethers } from "ethers";
+import { connectWalletAccount } from "../utils/walletConnection";
 import {
   Badge,
   Box,
@@ -90,6 +91,7 @@ export function Dapp() {
   const [txSuccess, setTxSuccess] = useState(null);
 
   const providerRef = useRef(null);
+  const connectingWalletRef = useRef(false);
   const eventCreatorRef = useRef(null);
   const selectedAddressRef = useRef(undefined);
   const eventsRequestIdRef = useRef(0);
@@ -295,6 +297,7 @@ export function Dapp() {
     }
 
     const handleAccountsChanged = (accounts) => {
+      if (connectingWalletRef.current) return;
       const nextAddress = accounts && accounts[0];
       if (!nextAddress) {
         eventsRequestIdRef.current += 1;
@@ -310,6 +313,7 @@ export function Dapp() {
     };
 
     const handleChainChanged = () => {
+      if (connectingWalletRef.current) return;
       window.location.reload();
     };
 
@@ -358,7 +362,8 @@ export function Dapp() {
     }
   }
 
-  async function connectWallet() {
+  async function connectWallet(options = {}) {
+    if (connectingWalletRef.current) return null;
     if (CONFIG_ERROR) {
       setNetworkError(CONFIG_ERROR);
       return null;
@@ -371,19 +376,24 @@ export function Dapp() {
     }
 
     try {
+      connectingWalletRef.current = true;
       setNetworkError(undefined);
-      const accounts = await window.ethereum.request({
-        method: "eth_requestAccounts",
-      });
-      const address = accounts && accounts[0];
-      if (!address) return null;
-
-      await ensureLocalNetwork();
+      selectedAddressRef.current = undefined;
+      setSelectedAddress(undefined);
+      setEvents([]);
+      const address = await connectWalletAccount(
+        window.ethereum,
+        ensureLocalNetwork,
+        NETWORK_ID,
+        options.refreshPermissions === true
+      );
       setSelectedAddress(address);
       return address;
     } catch (error) {
       setNetworkError(getRpcErrorMessage(error));
       return null;
+    } finally {
+      connectingWalletRef.current = false;
     }
   }
 

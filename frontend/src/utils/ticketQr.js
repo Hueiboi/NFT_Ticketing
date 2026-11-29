@@ -94,8 +94,8 @@ export function qrErrorMessage(error) {
   }
   const messages = [error?.reason, error?.data?.message, error?.error?.message, error?.message]
     .filter(Boolean).join(" ");
-  if (/must provide an ethereum address/i.test(messages)) {
-    return "MetaMask không nhận được địa chỉ ví hợp lệ cho yêu cầu soát vé. Hãy mở khóa ví, kết nối lại tài khoản Ban tổ chức/Staff với website rồi tạo và quét QR mới.";
+  if (/must provide (?:a permitted|an) ethereum address/i.test(messages)) {
+    return "MetaMask từ chối quyền dùng tài khoản trên mạng hiện tại. Bấm ‘Cấp lại quyền kết nối ví’, chọn tài khoản Ban tổ chức/Staff cho đúng mạng, rồi quét QR mới.";
   }
   return error?.reason || error?.data?.message || error?.message || "Không thể xử lý mã QR. Vui lòng thử lại.";
 }

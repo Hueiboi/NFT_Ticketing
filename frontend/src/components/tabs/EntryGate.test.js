@@ -125,6 +125,17 @@ test("wallet disconnect after QR verification prevents the transaction", async (
   expect(container.textContent).toContain("Wallet disconnected");
 });
 
+test("wallet error offers an explicit permission repair without resending transaction", async () => {
+  const connectWallet = jest.fn();
+  contract.useTicket.mockRejectedValue(new Error("Invalid parameters: must provide an Ethereum address."));
+  await renderGate({ connectWallet });
+  await submitRawPayload("payload");
+  expect(container.textContent).toContain("gửi giao dịch soát vé tới MetaMask");
+  await act(async () => findButton("Cấp lại quyền kết nối ví").click());
+  expect(connectWallet).toHaveBeenCalledWith({ refreshPermissions: true });
+  expect(contract.useTicket).toHaveBeenCalledTimes(1);
+});
+
 test("duplicate scan callbacks submit only one transaction", async () => {
   await renderGate();
   await act(async () => {

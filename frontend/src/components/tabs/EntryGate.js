@@ -98,10 +98,12 @@ export function EntryGate({
     setError("");
     setRaw(scannedRaw);
 
+    let step = "kiểm tra kết nối ví";
     try {
       dismissTransactionError();
       const gateContract = await getGateContract(eventItem.contract, activeAddress);
       if (!isCurrent()) return;
+      step = "xác thực QR và đọc dữ liệu vé";
       const payload = await verifyTicketQr(
         scannedRaw,
         gateContract,
@@ -109,12 +111,15 @@ export function EntryGate({
       );
       if (!isCurrent()) return;
 
+      step = "kiểm tra quyền ví trước giao dịch";
       const signingContract = await getGateContract(gateContract, activeAddress);
       if (!isCurrent()) return;
       assertQrFresh(payload);
+      step = "gửi giao dịch soát vé tới MetaMask";
       const tx = await signingContract.useTicket(payload.tokenId);
       setTxBeingSent(tx.hash);
 
+      step = "chờ xác nhận giao dịch";
       const receipt = await tx.wait();
       if (receipt.status === 0) {
         throw new Error("Giao dịch soát vé thất bại.");
@@ -141,7 +146,7 @@ export function EntryGate({
       }
     } catch (err) {
       if (isCurrent()) {
-        setError(qrErrorMessage(err));
+        setError(`Bước ${step}: ${qrErrorMessage(err)}`);
       }
     } finally {
       processingRef.current = false;
@@ -349,6 +354,14 @@ export function EntryGate({
                 <AlertIcon color="#F43F5E" />
                 {error}
               </Alert>
+            )}
+            {error && connectWallet && (
+              <Button
+                onClick={() => connectWallet({ refreshPermissions: true })}
+                isDisabled={disabled}
+              >
+                Cấp lại quyền kết nối ví
+              </Button>
             )}
           </VStack>
         </Box>
