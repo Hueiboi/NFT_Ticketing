@@ -34,7 +34,12 @@ export const theme = extendTheme({
         color: TOKENS.textPrimary,
         fontSize: "16px",
         lineHeight: "24px",
+        overflowX: "hidden",
         WebkitFontSmoothing: "antialiased",
+        WebkitTapHighlightColor: "transparent",
+      },
+      "body": {
+        overscrollBehaviorY: "contain",
       },
       "*::selection": {
         bg: TOKENS.accentPrimary,

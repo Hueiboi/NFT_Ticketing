@@ -24,6 +24,7 @@ export function TxSuccessModal({
   eventName,
   tokenId,
   txHash,
+  explorerUrl,
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -50,11 +51,12 @@ export function TxSuccessModal({
         borderRadius="16px"
         boxShadow="0 20px 50px rgba(16, 185, 129, 0.16)"
       >
-        <ModalHeader pb={2}>
+        <ModalHeader pb={2} pr={10}>
           <HStack spacing={3}>
             <Box
               w="32px"
               h="32px"
+              flexShrink={0}
               borderRadius="9999px"
               bg="rgba(16, 185, 129, 0.15)"
               border="1px solid"
@@ -68,7 +70,7 @@ export function TxSuccessModal({
             >
               ✓
             </Box>
-            <Text fontSize="lg" fontWeight="700">
+            <Text fontSize={{ base: "md", sm: "lg" }} fontWeight="700">
               {title}
             </Text>
           </HStack>
@@ -91,7 +93,7 @@ export function TxSuccessModal({
                 borderColor="#202020"
                 borderRadius="12px"
               >
-                <Text fontWeight="600" color="#ffffff" isTruncated>
+                <Text fontWeight="600" color="#ffffff" isTruncated minW={0}>
                   {eventName || "NFTix Ticket"}
                 </Text>
                 {tokenId !== undefined && tokenId !== null && (
@@ -103,6 +105,7 @@ export function TxSuccessModal({
                     color="#10B981"
                     fontFamily="mono"
                     textTransform="none"
+                    flexShrink={0}
                   >
                     Token #{tokenId}
                   </Badge>
@@ -112,7 +115,13 @@ export function TxSuccessModal({
 
             {txHash && (
               <Box>
-                <Text fontSize="xs" color="#acacac" mb={1.5} textTransform="uppercase" letterSpacing="0.06em">
+                <Text
+                  fontSize="xs"
+                  color="#acacac"
+                  mb={1.5}
+                  textTransform="uppercase"
+                  letterSpacing="0.06em"
+                >
                   Transaction Hash
                 </Text>
                 <Code
@@ -134,7 +143,7 @@ export function TxSuccessModal({
             )}
           </VStack>
         </ModalBody>
-        <ModalFooter gap={3}>
+        <ModalFooter gap={2.5} flexWrap="wrap">
           {txHash && (
             <Button
               variant="outline"
@@ -142,10 +151,30 @@ export function TxSuccessModal({
               bg="#141414"
               color="#ffffff"
               borderRadius="12px"
+              h="42px"
+              flex={{ base: 1, sm: "initial" }}
               _hover={{ borderColor: "#83c3ff" }}
               onClick={handleCopyTx}
             >
               {copied ? "Đã copy TxHash" : "Copy TxHash"}
+            </Button>
+          )}
+          {explorerUrl && (
+            <Button
+              as="a"
+              href={explorerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              borderColor="#202020"
+              bg="#141414"
+              color="#83c3ff"
+              borderRadius="12px"
+              h="42px"
+              flex={{ base: 1, sm: "initial" }}
+              _hover={{ borderColor: "#83c3ff" }}
+            >
+              Explorer ↗
             </Button>
           )}
           <Button
@@ -153,6 +182,8 @@ export function TxSuccessModal({
             color="#000000"
             fontWeight="700"
             borderRadius="12px"
+            h="42px"
+            w={{ base: "full", sm: "auto" }}
             _hover={{ bg: "#34D399" }}
             onClick={onClose}
           >

@@ -95,27 +95,45 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
   }
 
   return (
-    <Modal isOpen onClose={onClose} isCentered size="md">
+    <Modal
+      isOpen
+      onClose={onClose}
+      isCentered
+      scrollBehavior="inside"
+      size="md"
+    >
       <ModalOverlay bg="rgba(0, 0, 0, 0.78)" backdropFilter="blur(6px)" />
       <ModalContent
         mx={3}
+        my={{ base: 3, sm: 6 }}
+        maxH={{ base: "calc(100dvh - 24px)", sm: "calc(100vh - 48px)" }}
         bg="#0c0c0c"
         color="#ffffff"
         border="1px solid"
         borderColor="#202020"
         borderRadius="16px"
       >
-        <ModalHeader borderBottom="1px solid" borderColor="#202020">
+        <ModalHeader
+          py={{ base: 3.5, sm: 4 }}
+          borderBottom="1px solid"
+          borderColor="#202020"
+          fontSize={{ base: "md", sm: "lg" }}
+        >
           Mã QR vé của bạn
         </ModalHeader>
         <ModalCloseButton color="#acacac" _hover={{ color: "#ffffff" }} />
-        <ModalBody pt={5}>
-          <VStack spacing={4}>
-            <Text fontWeight="700" fontSize="lg" color="#ffffff">
+        <ModalBody pt={{ base: 4, sm: 5 }} pb={4}>
+          <VStack spacing={{ base: 3, sm: 4 }}>
+            <Text
+              fontWeight="700"
+              fontSize={{ base: "md", sm: "lg" }}
+              color="#ffffff"
+              textAlign="center"
+            >
               {eventItem.name}
             </Text>
             <HStack spacing={3}>
-              <Text fontFamily="mono" color="#83c3ff">
+              <Text fontFamily="mono" fontSize="sm" color="#83c3ff">
                 Token #{ticket.ticketID}
               </Text>
               <Badge
@@ -135,7 +153,7 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
                 {expired ? "Expired" : "Valid"}
               </Badge>
             </HStack>
-            <Text fontSize="sm" color="#acacac" textAlign="center">
+            <Text fontSize="xs" color="#acacac" textAlign="center">
               Ký bằng ví để lấy mã có hiệu lực 30 giây. Mỗi lần làm mới cần xác
               nhận chữ ký, không tốn phí gas.
             </Text>
@@ -148,6 +166,7 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
                 borderColor="#F43F5E"
                 borderRadius="12px"
                 color="#F43F5E"
+                fontSize="sm"
               >
                 <AlertIcon color="#F43F5E" />
                 {error}
@@ -168,7 +187,8 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
                 {/* Mandatory high-contrast Pure White QR Box */}
                 <Box
                   position="relative"
-                  p="16px"
+                  w={{ base: "216px", sm: "296px" }}
+                  p={{ base: "12px", sm: "16px" }}
                   bg="#FFFFFF"
                   border="2px solid"
                   borderColor={expired ? "#F43F5E" : "#83c3ff"}
@@ -185,7 +205,12 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
                       marginSize={2}
                       level="M"
                       title={`Vé ${ticket.ticketID} - ${eventItem.name}`}
-                      style={{ maxWidth: "100%", height: "auto", display: "block" }}
+                      style={{
+                        width: "100%",
+                        maxWidth: "100%",
+                        height: "auto",
+                        display: "block",
+                      }}
                     />
                   </Box>
                   {expired && (
@@ -195,8 +220,9 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
                       display="flex"
                       alignItems="center"
                       justifyContent="center"
-                      p={5}
+                      p={4}
                       textAlign="center"
+                      fontSize="sm"
                       fontWeight="700"
                       color="#000000"
                       role="status"
@@ -234,19 +260,22 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
                   aria-label="Chuỗi QR để sao chép"
                   value={raw}
                   isReadOnly
+                  rows={2}
+                  minH="52px"
                   bg="#141414"
                   border="1px solid"
                   borderColor="#202020"
                   borderRadius="12px"
                   color="#acacac"
                   fontFamily="mono"
-                  fontSize="xs"
+                  fontSize={{ base: "13px", sm: "xs" }}
                   onFocus={(e) => e.target.select()}
                 />
                 <Button
                   onClick={copy}
                   isDisabled={expired}
                   w="full"
+                  h="42px"
                   bg="#141414"
                   color="#ffffff"
                   border="1px solid"
@@ -265,11 +294,18 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
             )}
           </VStack>
         </ModalBody>
-        <ModalFooter gap={3} borderTop="1px solid" borderColor="#202020">
+        <ModalFooter
+          gap={2.5}
+          py={{ base: 3, sm: 4 }}
+          borderTop="1px solid"
+          borderColor="#202020"
+        >
           <Button
             variant="ghost"
             color="#acacac"
             borderRadius="12px"
+            h="44px"
+            flex={{ base: 1, sm: "initial" }}
             _hover={{ color: "#ffffff", bg: "#141414" }}
             onClick={onClose}
           >
@@ -280,6 +316,8 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
             color="#000000"
             fontWeight="700"
             borderRadius="12px"
+            h="44px"
+            flex={{ base: 2, sm: "initial" }}
             _hover={{ bg: "#a2d3ff" }}
             onClick={generate}
             isLoading={busy}

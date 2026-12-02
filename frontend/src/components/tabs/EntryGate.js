@@ -25,10 +25,12 @@ import {
 } from "@chakra-ui/react";
 import { QrScanner } from "../QrScanner";
 import { assertQrFresh, getGateContract, qrErrorMessage, verifyTicketQr } from "../../utils/ticketQr";
+import { getExplorerTxUrl } from "../../utils/networkConfig";
 
 export function EntryGate({
   isActive,
   events,
+  chainId,
   selectedAddress,
   txBeingSent,
   setTxBeingSent,
@@ -169,10 +171,13 @@ export function EntryGate({
   }
 
   const disabled = busy || !!txBeingSent;
+  const explorerUrl = success?.txHash
+    ? getExplorerTxUrl(success.txHash, chainId)
+    : "";
 
   return (
     <TabPanel p={0}>
-      <Box mb={8} textAlign="center">
+      <Box mb={{ base: 6, md: 8 }} textAlign={{ base: "left", md: "center" }}>
         <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700">
           Soát vé (Entry Gate)
         </Heading>
@@ -185,7 +190,7 @@ export function EntryGate({
         <Box
           maxW="520px"
           mx="auto"
-          p={8}
+          p={{ base: 6, md: 8 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#202020"
@@ -199,6 +204,8 @@ export function EntryGate({
             Chỉ ví Ban tổ chức hoặc ví Staff được cấp quyền mới có thể xác nhận vé qua cổng.
           </Text>
           <Button
+            w={{ base: "full", sm: "auto" }}
+            h="44px"
             bg="#83c3ff"
             color="#000000"
             fontWeight="700"
@@ -214,13 +221,13 @@ export function EntryGate({
         <Box
           maxW="600px"
           mx="auto"
-          p={6}
+          p={{ base: 4, sm: 6 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#202020"
           borderRadius="16px"
         >
-          <VStack spacing={5} align="stretch">
+          <VStack spacing={{ base: 4, sm: 5 }} align="stretch">
             {!eventItem ? (
               <Box py={6} textAlign="center">
                 <Text fontWeight="600" color="#ffffff" mb={1}>
@@ -240,11 +247,13 @@ export function EntryGate({
                     id="gate-event"
                     value={eventItem.contractAddress}
                     isDisabled={disabled}
+                    h="44px"
                     bg="#141414"
                     border="1px solid"
                     borderColor="#202020"
                     borderRadius="12px"
                     color="#ffffff"
+                    fontSize={{ base: "16px", md: "sm" }}
                     _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
                     onChange={(e) => {
                       setEventAddress(e.target.value);
@@ -275,7 +284,8 @@ export function EntryGate({
                   bg="#141414"
                   color={scanning ? "#F43F5E" : "#10B981"}
                   borderRadius="12px"
-                  h="44px"
+                  h="46px"
+                  fontWeight="700"
                   isDisabled={disabled}
                   _hover={{
                     bg: scanning
@@ -309,14 +319,14 @@ export function EntryGate({
                       id="gate-payload"
                       value={raw}
                       isDisabled={disabled}
-                      rows={5}
+                      rows={3}
                       bg="#141414"
                       border="1px solid"
                       borderColor="#202020"
                       borderRadius="12px"
                       color="#ffffff"
                       fontFamily="mono"
-                      fontSize="xs"
+                      fontSize={{ base: "16px", md: "xs" }}
                       _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
                       placeholder='{"contractAddress":"0x...","tokenId":0,"timestamp":...,"signature":"0x..."}'
                       onChange={(e) => setRaw(e.target.value)}
@@ -350,6 +360,7 @@ export function EntryGate({
                 borderColor="#F43F5E"
                 borderRadius="12px"
                 color="#F43F5E"
+                fontSize="sm"
               >
                 <AlertIcon color="#F43F5E" />
                 {error}
@@ -357,6 +368,13 @@ export function EntryGate({
             )}
             {error && connectWallet && (
               <Button
+                variant="outline"
+                borderColor="#83c3ff"
+                bg="#141414"
+                color="#83c3ff"
+                borderRadius="12px"
+                h="44px"
+                _hover={{ bg: "rgba(131, 195, 255, 0.12)" }}
                 onClick={() => connectWallet({ refreshPermissions: true })}
                 isDisabled={disabled}
               >
@@ -379,11 +397,12 @@ export function EntryGate({
           borderRadius="16px"
           boxShadow="0 20px 50px rgba(16, 185, 129, 0.18)"
         >
-          <ModalHeader>
+          <ModalHeader pr={10}>
             <HStack spacing={3}>
               <Box
                 w="32px"
                 h="32px"
+                flexShrink={0}
                 borderRadius="9999px"
                 bg="rgba(16, 185, 129, 0.15)"
                 border="1px solid"
@@ -397,7 +416,7 @@ export function EntryGate({
               >
                 ✓
               </Box>
-              <Text>Soát vé thành công</Text>
+              <Text fontSize={{ base: "md", sm: "lg" }}>Soát vé thành công</Text>
             </HStack>
           </ModalHeader>
           <ModalCloseButton color="#acacac" _hover={{ color: "#ffffff" }} />
@@ -411,6 +430,7 @@ export function EntryGate({
                   borderColor="#10B981"
                   borderRadius="12px"
                   color="#10B981"
+                  fontSize="sm"
                 >
                   <AlertIcon color="#10B981" />
                   Vé đã được ghi nhận sử dụng trên blockchain.
@@ -423,7 +443,9 @@ export function EntryGate({
                   borderColor="#202020"
                   borderRadius="12px"
                 >
-                  <Text fontWeight="600">{success.name}</Text>
+                  <Text fontWeight="600" isTruncated minW={0}>
+                    {success.name}
+                  </Text>
                   <Badge
                     px={2.5}
                     py={0.5}
@@ -432,6 +454,7 @@ export function EntryGate({
                     color="#10B981"
                     fontFamily="mono"
                     textTransform="none"
+                    flexShrink={0}
                   >
                     Token #{success.tokenId}
                   </Badge>
@@ -456,23 +479,45 @@ export function EntryGate({
               </VStack>
             )}
           </ModalBody>
-          <ModalFooter gap={3}>
+          <ModalFooter gap={2.5} flexWrap="wrap">
             <Button
               variant="outline"
               borderColor="#202020"
               bg="#141414"
               color="#ffffff"
               borderRadius="12px"
+              h="42px"
+              flex={{ base: 1, sm: "initial" }}
               _hover={{ borderColor: "#83c3ff" }}
               onClick={handleCopyTxHash}
             >
               {copiedTx ? "Đã copy TxHash" : "Copy TxHash"}
             </Button>
+            {explorerUrl && (
+              <Button
+                as="a"
+                href={explorerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outline"
+                borderColor="#202020"
+                bg="#141414"
+                color="#83c3ff"
+                borderRadius="12px"
+                h="42px"
+                flex={{ base: 1, sm: "initial" }}
+                _hover={{ borderColor: "#83c3ff" }}
+              >
+                Explorer ↗
+              </Button>
+            )}
             <Button
               bg="#10B981"
               color="#000000"
               fontWeight="700"
               borderRadius="12px"
+              h="42px"
+              w={{ base: "full", sm: "auto" }}
               _hover={{ bg: "#34D399" }}
               onClick={() => setSuccess(null)}
             >
