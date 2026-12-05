@@ -4,13 +4,16 @@ import {
   Badge,
   Box,
   Button,
+  Flex,
   Heading,
   HStack,
   Input,
+  Link,
   SimpleGrid,
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { getExplorerAddressUrl } from "../../utils/networkConfig";
 
 const ERROR_CODE_TX_REJECTED_BY_USER = 4001;
 
@@ -38,6 +41,8 @@ const STAGES = [
 
 export function MyEvents({
   events,
+  currencySymbol = "ETH",
+  chainId,
   selectedAddress,
   txBeingSent,
   setTxBeingSent,
@@ -84,18 +89,18 @@ export function MyEvents({
 
   return (
     <Box>
-      <Box mb={6}>
+      <Box mb={{ base: 5, md: 6 }}>
         <Heading fontSize="xl" fontWeight="700" color="#ffffff">
           Sự kiện của tôi ({myEvents.length})
         </Heading>
         <Text fontSize="sm" color="#acacac" mt={1}>
-          Chuyển trạng thái mở bán/soát vé, cấp quyền nhân viên Check-in và rút doanh thu ETH.
+          Chuyển trạng thái mở bán/soát vé, cấp quyền nhân viên Check-in và rút doanh thu {currencySymbol}.
         </Text>
       </Box>
 
       {myEvents.length === 0 ? (
         <Box
-          p={8}
+          p={{ base: 6, md: 8 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#202020"
@@ -107,32 +112,47 @@ export function MyEvents({
           </Text>
         </Box>
       ) : (
-        <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={{ base: 4, md: 6 }}>
           {myEvents.map((eventItem) => {
             const addr = eventItem.contractAddress;
             const stageMeta = STAGES[eventItem.stage] || STAGES[0];
             const staffAddr = (staffInputs[addr] || "").trim();
             const isValidStaffAddr = ethers.utils.isAddress(staffAddr);
+            const explorerAddrUrl = getExplorerAddressUrl(addr, chainId);
 
             return (
               <Box
                 key={addr}
-                p={6}
+                p={{ base: 4, sm: 6 }}
                 bg="#0c0c0c"
                 border="1px solid"
                 borderColor="#202020"
                 borderRadius="16px"
               >
-                <VStack align="stretch" spacing={5}>
+                <VStack align="stretch" spacing={{ base: 4, sm: 5 }}>
                   {/* Header */}
-                  <HStack justify="space-between" align="start">
+                  <HStack justify="space-between" align="start" gap={3}>
                     <Box minW={0}>
                       <Text fontSize="lg" fontWeight="700" isTruncated>
                         {eventItem.name}
                       </Text>
-                      <Text fontSize="xs" fontFamily="mono" color="#acacac" isTruncated>
-                        {addr}
-                      </Text>
+                      {explorerAddrUrl ? (
+                        <Link
+                          href={explorerAddrUrl}
+                          isExternal
+                          fontSize="xs"
+                          fontFamily="mono"
+                          color="#83c3ff"
+                          display="block"
+                          isTruncated
+                        >
+                          {addr} ↗
+                        </Link>
+                      ) : (
+                        <Text fontSize="xs" fontFamily="mono" color="#acacac" isTruncated>
+                          {addr}
+                        </Text>
+                      )}
                     </Box>
                     <Badge
                       px={2.5}
@@ -143,6 +163,7 @@ export function MyEvents({
                       borderColor={stageMeta.color}
                       color={stageMeta.color}
                       textTransform="none"
+                      flexShrink={0}
                     >
                       {stageMeta.label}
                     </Badge>
@@ -150,7 +171,7 @@ export function MyEvents({
 
                   {/* Metrics */}
                   <SimpleGrid
-                    columns={3}
+                    columns={{ base: 2, sm: 3 }}
                     spacing={3}
                     p={3}
                     bg="#141414"
@@ -163,7 +184,7 @@ export function MyEvents({
                         Giá vé
                       </Text>
                       <Text fontFamily="mono" fontWeight="700" fontSize="sm">
-                        {eventItem.priceEth} ETH
+                        {eventItem.priceEth} {currencySymbol}
                       </Text>
                     </Box>
                     <Box>
@@ -174,7 +195,7 @@ export function MyEvents({
                         {eventItem.numTicketsLeft}/{eventItem.numTickets}
                       </Text>
                     </Box>
-                    <Box>
+                    <Box gridColumn={{ base: "span 2", sm: "auto" }}>
                       <Text fontSize="xs" color="#acacac">
                         Doanh thu
                       </Text>
@@ -184,7 +205,7 @@ export function MyEvents({
                         fontSize="sm"
                         color="#10B981"
                       >
-                        {eventItem.revenueEth} ETH
+                        {eventItem.revenueEth} {currencySymbol}
                       </Text>
                     </Box>
                   </SimpleGrid>
@@ -201,7 +222,7 @@ export function MyEvents({
                           <Button
                             key={stageOpt.value}
                             size="sm"
-                            h="36px"
+                            h="40px"
                             borderRadius="10px"
                             bg={active ? "#83c3ff" : "#141414"}
                             color={active ? "#000000" : "#acacac"}
@@ -253,11 +274,11 @@ export function MyEvents({
                     <Text fontSize="xs" color="#acacac" mb={2}>
                       Cấp quyền nhân viên soát vé (setStaff)
                     </Text>
-                    <HStack spacing={2}>
+                    <Flex direction={{ base: "column", sm: "row" }} gap={2}>
                       <Input
                         type="text"
                         size="sm"
-                        h="40px"
+                        h="42px"
                         placeholder="Địa chỉ ví nhân viên (0x...)"
                         value={staffInputs[addr] || ""}
                         onChange={(e) =>
@@ -272,16 +293,17 @@ export function MyEvents({
                         borderRadius="12px"
                         color="#ffffff"
                         fontFamily="mono"
-                        fontSize="xs"
+                        fontSize={{ base: "16px", sm: "xs" }}
                         _placeholder={{ color: "#8B949E" }}
                         _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
                       />
                       <Button
                         type="submit"
                         size="sm"
-                        h="40px"
+                        h="42px"
                         px={4}
                         flexShrink={0}
+                        w={{ base: "full", sm: "auto" }}
                         bg="#141414"
                         color="#83c3ff"
                         border="1px solid"
@@ -292,12 +314,12 @@ export function MyEvents({
                       >
                         Cấp quyền Staff
                       </Button>
-                    </HStack>
+                    </Flex>
                   </Box>
 
                   {/* Withdraw revenue */}
                   <Button
-                    h="42px"
+                    h="44px"
                     bg={eventItem.revenue.isZero() ? "#141414" : "#10B981"}
                     color={eventItem.revenue.isZero() ? "#acacac" : "#000000"}
                     fontWeight="700"
@@ -312,12 +334,12 @@ export function MyEvents({
                     onClick={() =>
                       runContractTx(() => eventItem.contract.withdrawRevenue(), {
                         title: "Rút doanh thu thành công",
-                        message: `${eventItem.revenueEth} ETH đã được chuyển về ví Ban tổ chức.`,
+                        message: `${eventItem.revenueEth} ${currencySymbol} đã được chuyển về ví Ban tổ chức.`,
                         eventName: eventItem.name,
                       })
                     }
                   >
-                    Rút doanh thu ({eventItem.revenueEth} ETH)
+                    Rút doanh thu ({eventItem.revenueEth} {currencySymbol})
                   </Button>
                 </VStack>
               </Box>

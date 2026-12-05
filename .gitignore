@@ -4,3 +4,7 @@ node_modules
 #Hardhat files
 cache
 artifacts
+
+# Local HTTPS certificates, private keys and downloaded tooling
+.local-https/
+Báo cáo blockchain.docx

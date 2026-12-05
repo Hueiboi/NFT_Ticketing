@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { act } from "react-dom/test-utils";
 import { ChakraProvider, Tabs, TabPanels } from "@chakra-ui/react";
 import { EntryGate } from "./EntryGate";
-import { verifyTicketQr } from "../../utils/ticketQr";
+import { getGateContract, verifyTicketQr } from "../../utils/ticketQr";
 
 let latestOnScan;
 jest.mock("../QrScanner", () => ({
@@ -16,6 +16,7 @@ jest.mock("../QrScanner", () => ({
 jest.mock("../../utils/ticketQr", () => ({
   ...jest.requireActual("../../utils/ticketQr"),
   verifyTicketQr: jest.fn(),
+  getGateContract: jest.fn(),
 }));
 
 let container;
@@ -42,6 +43,7 @@ beforeEach(() => {
   contract = {
     useTicket: jest.fn().mockResolvedValue({ hash: "0xtransaction", wait: receipt }),
   };
+  getGateContract.mockReset().mockImplementation(async (value) => value);
   baseProps = {
     isActive: true,
     selectedAddress: "0xstaff",
@@ -112,6 +114,26 @@ test("invalid QR never calls useTicket", async () => {
   expect(contract.useTicket).not.toHaveBeenCalled();
   expect(container.textContent).toMatch(/hết hạn/);
   expect(findButton("Xác thực").disabled).toBe(false);
+});
+
+test("wallet disconnect after QR verification prevents the transaction", async () => {
+  getGateContract.mockResolvedValueOnce(contract)
+    .mockRejectedValueOnce(new Error("Wallet disconnected"));
+  await renderGate();
+  await submitRawPayload("payload");
+  expect(contract.useTicket).not.toHaveBeenCalled();
+  expect(container.textContent).toContain("Wallet disconnected");
+});
+
+test("wallet error offers an explicit permission repair without resending transaction", async () => {
+  const connectWallet = jest.fn();
+  contract.useTicket.mockRejectedValue(new Error("Invalid parameters: must provide an Ethereum address."));
+  await renderGate({ connectWallet });
+  await submitRawPayload("payload");
+  expect(container.textContent).toContain("gửi giao dịch soát vé tới MetaMask");
+  await act(async () => findButton("Cấp lại quyền kết nối ví").click());
+  expect(connectWallet).toHaveBeenCalledWith({ refreshPermissions: true });
+  expect(contract.useTicket).toHaveBeenCalledTimes(1);
 });
 
 test("duplicate scan callbacks submit only one transaction", async () => {

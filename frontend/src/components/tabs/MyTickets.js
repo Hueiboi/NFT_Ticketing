@@ -14,12 +14,14 @@ import {
 } from "@chakra-ui/react";
 import { TicketQrModal } from "../TicketQrModal";
 import { getEventCover } from "../../utils/eventCover";
+import { shortenAddress } from "../../utils/networkConfig";
 
 const ERROR_CODE_TX_REJECTED_BY_USER = 4001;
 
 export function MyTickets({
   isActive,
   events,
+  currencySymbol = "ETH",
   selectedAddress,
   pendingPurchase,
   onClearPendingPurchase,
@@ -101,7 +103,7 @@ export function MyTickets({
 
   return (
     <TabPanel p={0}>
-      <Box mb={8}>
+      <Box mb={{ base: 6, md: 8 }}>
         <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700">
           Vé của tôi
         </Heading>
@@ -113,8 +115,8 @@ export function MyTickets({
       {/* Khu vực A: Vé chờ thanh toán (Bước 2) */}
       {pendingPurchase && (
         <Box
-          mb={10}
-          p={6}
+          mb={{ base: 7, md: 10 }}
+          p={{ base: 4, sm: 6 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#83c3ff"
@@ -125,9 +127,9 @@ export function MyTickets({
             direction={{ base: "column", md: "row" }}
             justify="space-between"
             align={{ base: "stretch", md: "center" }}
-            gap={5}
+            gap={{ base: 4, md: 5 }}
           >
-            <VStack align="start" spacing={1.5}>
+            <VStack align="start" spacing={1.5} minW={0}>
               <Badge
                 px={2.5}
                 py={1}
@@ -139,7 +141,7 @@ export function MyTickets({
               >
                 Chờ xác nhận thanh toán
               </Badge>
-              <Text fontSize="xl" fontWeight="700" color="#ffffff">
+              <Text fontSize={{ base: "lg", sm: "xl" }} fontWeight="700" color="#ffffff">
                 {pendingPurchase.name}{" "}
                 <Text as="span" fontFamily="mono" fontSize="sm" color="#acacac">
                   ({pendingPurchase.symbol})
@@ -148,22 +150,24 @@ export function MyTickets({
               <Text fontSize="sm" color="#acacac">
                 Giá thanh toán:{" "}
                 <Text as="span" fontFamily="mono" color="#ffffff" fontWeight="700">
-                  {pendingPurchase.priceEth} ETH
+                  {pendingPurchase.priceEth} {currencySymbol}
                 </Text>{" "}
                 • Hợp đồng:{" "}
                 <Text as="span" fontFamily="mono" fontSize="xs">
-                  {pendingPurchase.contractAddress}
+                  {shortenAddress(pendingPurchase.contractAddress, 8, 6)}
                 </Text>
               </Text>
             </VStack>
 
-            <HStack spacing={3}>
+            <HStack spacing={3} w={{ base: "full", md: "auto" }}>
               <Button
                 variant="outline"
                 borderColor="#202020"
                 bg="#141414"
                 color="#acacac"
                 borderRadius="12px"
+                h="44px"
+                flex={{ base: 1, md: "initial" }}
                 isDisabled={confirming || !!txBeingSent}
                 _hover={{ color: "#ffffff", borderColor: "#acacac" }}
                 onClick={onClearPendingPurchase}
@@ -177,6 +181,7 @@ export function MyTickets({
                 borderRadius="12px"
                 px={6}
                 h="44px"
+                flex={{ base: 2, md: "initial" }}
                 isLoading={confirming}
                 loadingText="Đang Mint NFT..."
                 isDisabled={!selectedAddress || !!txBeingSent}
@@ -193,7 +198,7 @@ export function MyTickets({
       {/* Khu vực B: Danh sách Vé NFT đã sở hữu (Bước 3) */}
       {!selectedAddress ? (
         <Box
-          p={10}
+          p={{ base: 6, md: 10 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#202020"
@@ -207,6 +212,8 @@ export function MyTickets({
             Vé NFT thuộc quyền sở hữu của ví đang kết nối sẽ hiển thị tại đây.
           </Text>
           <Button
+            w={{ base: "full", sm: "auto" }}
+            h="44px"
             bg="#83c3ff"
             color="#000000"
             fontWeight="700"
@@ -220,7 +227,7 @@ export function MyTickets({
         </Box>
       ) : ownedEvents.length === 0 ? (
         <Box
-          p={10}
+          p={{ base: 6, md: 10 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#202020"
@@ -230,7 +237,7 @@ export function MyTickets({
           <Text color="#acacac">Bạn chưa sở hữu vé NFT nào.</Text>
         </Box>
       ) : (
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={{ base: 4, md: 6 }}>
           {ownedEvents.map((eventItem, eventIdx) =>
             eventItem.myTickets.map((ticket) => {
               const coverSrc = getEventCover(eventItem.contractAddress, eventIdx);
@@ -247,7 +254,7 @@ export function MyTickets({
                   overflow="hidden"
                   transition="all 250ms cubic-bezier(0.16, 1, 0.3, 1)"
                   _hover={{
-                    transform: "translateY(-4px)",
+                    transform: { base: "none", md: "translateY(-4px)" },
                     borderColor: ticket.isUsed ? "#202020" : "#83c3ff",
                     boxShadow: ticket.isUsed
                       ? "none"
@@ -257,7 +264,7 @@ export function MyTickets({
                   {/* Synced Art Cover Banner */}
                   <Box
                     position="relative"
-                    h="168px"
+                    h={{ base: "140px", sm: "168px" }}
                     overflow="hidden"
                     bg="#141414"
                     borderBottom="1px solid"
@@ -272,7 +279,7 @@ export function MyTickets({
                       objectFit="cover"
                       opacity={ticket.isUsed ? 0.45 : 1}
                       transition="transform 300ms ease"
-                      _groupHover={{ transform: "scale(1.06)" }}
+                      _groupHover={{ transform: { base: "none", md: "scale(1.06)" } }}
                     />
                     <Box
                       position="absolute"
@@ -283,7 +290,7 @@ export function MyTickets({
                       position="relative"
                       zIndex={1}
                       h="100%"
-                      p={5}
+                      p={{ base: 4, sm: 5 }}
                       direction="column"
                       justify="space-between"
                     >
@@ -335,7 +342,7 @@ export function MyTickets({
                   </Box>
 
                   {/* Ticket Info */}
-                  <VStack align="stretch" spacing={2.5} p={5}>
+                  <VStack align="stretch" spacing={2} p={{ base: 4, sm: 5 }}>
                     <Text
                       fontSize="lg"
                       fontWeight="700"
@@ -382,7 +389,7 @@ export function MyTickets({
                   </Box>
 
                   {/* Ticket Bottom Action */}
-                  <Box p={5} bg="#0c0c0c">
+                  <Box p={{ base: 4, sm: 5 }} bg="#0c0c0c">
                     <Button
                       w="full"
                       h="44px"
