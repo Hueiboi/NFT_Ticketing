@@ -1,0 +1,134 @@
+================================================================================
+KẾ HOẠCH TỐI ƯU HÓA TẦNG ĐỌC DỮ LIỆU JSON-RPC CHO frontend/src/components/Dapp.js
+Dự án: NFTix (NFT Ticketing)
+Phạm vi: Chỉ tối ưu ở Frontend (KHÔNG sửa Smart Contract Event.sol, KHÔNG đổi ABI)
+================================================================================
+
+--------------------------------------------------------------------------------
+PHẦN 1: VẤN ĐỀ (HIỆN TRẠNG TRONG frontend/src/components/Dapp.js)
+--------------------------------------------------------------------------------
+
+1. Bão JSON-RPC khi quét vé sở hữu (Nặng nhất — dòng 150-166)
+   - Hiện tại, với mỗi sự kiện, code gọi `balanceOf(addr)` để lấy `myTicketsNum`,
+     nhưng sau đó VẪN chạy vòng `for (let j = 0; j < totalMinted; j++)` gọi tuần
+     tự `await thisEvent.ownerOf(j)` từ 0 đến `totalMinted - 1`.
+   - 3 nút thắt trực tiếp:
+     a) Không bỏ qua khi `myTicketsNum === 0` (người dùng có 0 vé vẫn bắn đủ
+        `totalMinted` lệnh RPC).
+     b) Không dừng sớm khi đã tìm đủ `myTicketsNum` vé.
+     c) Gọi `await` tuần tự từng `tokenId` một (độ trễ cộng dồn O(totalMinted)).
+   - Hệ quả thực tế: Với 10 sự kiện x 2.000 vé, chỉ 1 người mở trang web đã bắn
+     hơn 20.000 request JSON-RPC nối đuôi nhau -> treo UI hàng chục phút và bị
+     nhà cung cấp RPC (Alchemy/Infura) chặn lỗi 429 (Rate Limit).
+
+2. Duyệt danh sách sự kiện tuần tự (dòng 115-186)
+   - Vòng `for (let i = 0; i < eventAddresses.length; i++)` chờ tải xong toàn bộ
+     dữ liệu của sự kiện `i` mới bắt đầu tải sự kiện `i + 1`.
+   - Khi số sự kiện tăng lên (ví dụ 20-50 sự kiện), tổng thời gian tải trang tăng
+     tuyến tính theo số sự kiện.
+
+3. Gọi `balanceOf(addr)` tách rời khỏi `Promise.all` chính (dòng 133-152)
+   - Dòng 133-143 đã dùng `Promise.all` đọc 9 thông tin sự kiện, nhưng dòng 151
+     lại chờ xong mới gọi riêng `thisEvent.balanceOf(addr)`, tốn thêm 1 vòng chờ
+     mạng (round-trip) cho mỗi sự kiện.
+
+4. Polling số dư ETH quá dày (dòng 248-250)
+   - `setInterval(() => updateBalance(...), 1000)` bắn 1 request `eth_getBalance`
+     mỗi 1 giây (60 request/phút/người dùng), kể cả khi người dùng không thực hiện
+     giao dịch nào hoặc đang chuyển sang tab trình duyệt khác.
+   - Trong khi đó, sau mỗi giao dịch thành công (tạo sự kiện, mua vé, soát vé,
+     rút tiền), các component con đều đã chủ động gọi `updateBalance()`.
+
+--------------------------------------------------------------------------------
+PHẦN 2: GIẢI PHÁP (AN TOÀN — KHÔNG ĐỤNG SMART CONTRACT / KHÔNG LỆCH BÁO CÁO)
+--------------------------------------------------------------------------------
+
+A. Giải pháp cốt lõi triển khai ngay trong Dapp.js (Giảm >95% lượng JSON-RPC):
+
+1. Tận dụng Event Log `Transfer` của chuẩn ERC-721 (thay vì quét 0..totalMinted-1)
+   - Vì `Event` kế thừa OpenZeppelin `ERC721`, mọi giao dịch mint hoặc chuyển
+     nhượng vé tới ví `addr` đều đã phát sẵn `Transfer(from, to, tokenId)` với
+     tham số `to` được `indexed`.
+   - Thay vì gọi `ownerOf(j)` hàng nghìn lần, chỉ cần 1 lệnh:
+     `thisEvent.queryFilter(thisEvent.filters.Transfer(null, addr))`
+     để lấy danh sách `tokenId` ứng viên ví từng nhận (tốn đúng 1 RPC call!).
+   - Loại trùng `tokenId` bằng `Set`, sau đó chỉ gọi `ownerOf(id)` và `isUsed(id)`
+     song song cho đúng tập ứng viên nhỏ đó để lọc ra những vé hiện vẫn thuộc ví
+     (chưa transfer đi chỗ khác).
+   - Cơ chế dự phòng (Fallback): Nếu RPC node không hỗ trợ `eth_getLogs` phạm vi
+     rộng, tự động rơi về chế độ quét theo từng lô song song (batch size = 20)
+     kèm dừng sớm ngay khi đủ `myTicketsNum` vé.
+
+2. Bỏ qua ngay khi `myTicketsNum === 0` + gộp `balanceOf` vào `Promise.all`
+   - Gộp `currentUser ? thisEvent.balanceOf(addr) : Promise.resolve(null)` vào
+     cùng `Promise.all` ở dòng 133-143.
+   - Nếu `myTicketsNum === 0`, bỏ qua hoàn toàn bước tìm vé (tiết kiệm 100% lệnh
+     quét với các sự kiện người dùng không mua vé).
+
+3. Tải song song danh sách sự kiện có kiểm soát đồng thời (Concurrency Limit)
+   - Tách hàm `loadSingleEvent(...)` và xử lý `eventAddresses` theo từng lô song
+     song (ví dụ tối đa 5 sự kiện cùng lúc) để vừa giảm thời gian chờ, vừa không
+     làm quá tải RPC khi có nhiều sự kiện.
+
+4. Tối ưu chu kỳ polling số dư ví ETH
+   - Tăng chu kỳ `setInterval` từ `1000ms` lên `15000ms` (15 giây).
+   - Chỉ gọi `updateBalance()` khi tab đang hiển thị (`document.visibilityState === "visible"`)
+     và giữ nguyên cơ chế refresh tức thì ngay sau khi người dùng gửi giao dịch.
+
+B. Giải pháp dài hạn cho quy mô Production (Ghi nhận vào Hướng phát triển):
+   - Triển khai Indexer (The Graph / Subgraph) hoặc backend nhẹ lắng nghe sự kiện
+     `CreateEvent`, `Transfer`, `TicketUsed` để truy vấn qua 1 API duy nhất.
+   - Sử dụng Multicall3 để gom nhiều lệnh đọc on-chain vào 1 RPC call duy nhất.
+
+--------------------------------------------------------------------------------
+PHẦN 3: CÁCH THỨC TRIỂN KHAI (TỪNG BƯỚC CỤ THỂ)
+--------------------------------------------------------------------------------
+
+Bước 1: Chuẩn bị helper tiện ích (trong Dapp.js hoặc tách ra utils/rpcHelpers.js)
+  - Viết hàm `runInBatches(items, batchSize, worker)` để chạy song song có giới
+    hạn số request đồng thời (tránh bắn hàng trăm promise cùng lúc).
+  - Viết hàm `fetchOwnedTickets(thisEvent, addr, currentUser, myTicketsNum, totalMinted)`:
+    1) Nếu `!currentUser || myTicketsNum === 0` -> trả ngay `{ myTickets: [], myTicketsID: [] }`.
+    2) Thử đường nhanh (Log Filter):
+       - Gọi `thisEvent.queryFilter(thisEvent.filters.Transfer(null, addr))`.
+       - Trích tập `candidateIds = Array.from(new Set(logs.map(l => l.args.tokenId.toNumber())))`.
+       - Chạy `runInBatches(candidateIds, 20, ...)` kiểm tra `ownerOf(id)` === `currentUser`,
+         nếu khớp thì đọc tiếp `isUsed(id)` và đẩy vào `myTickets`.
+       - Sắp xếp `myTickets` tăng dần theo `ticketID` để giữ thứ tự hiển thị ổn định.
+    3) Nếu `queryFilter` lỗi (catch):
+       - Chạy fallback quét `0..totalMinted-1` theo lô 20 `tokenId`/lượt, kiểm tra
+         `if (myTickets.length >= myTicketsNum) break;` sau mỗi lô để dừng sớm.
+
+Bước 2: Refactor hàm `getEventsData()` tại frontend/src/components/Dapp.js (dòng 96-208)
+  - Tách phần đọc 1 sự kiện (dòng 116-185) thành hàm con `fetchEventSummary(eventAddr)`.
+  - Gộp `thisEvent.balanceOf(addr)` vào `Promise.all` (dòng 133-143).
+  - Gọi `fetchOwnedTickets(...)` thay cho vòng `for` tuần tự cũ ở dòng 154-165.
+  - Thay vòng `for (let i = 0; i < eventAddresses.length; i++)` bằng
+    `runInBatches(eventAddresses, 5, fetchEventSummary)`.
+  - Giữ nguyên cơ chế chống race-condition `requestId === eventsRequestIdRef.current`
+    và cấu trúc object trả về (`eventsData`) để KHÔNG làm vỡ bất kỳ tab con nào
+    (`BuyTickets`, `MyTickets`, `EntryGate`, `MyEvents`).
+
+Bước 3: Tinh chỉnh polling số dư ví tại frontend/src/components/Dapp.js (dòng 248-255)
+  - Đổi hằng số interval từ `1000` -> `15000` (15s).
+  - Thêm điều kiện kiểm tra:
+    `if (document.visibilityState === "visible") { updateBalance(...).catch(() => {}); }`
+  - Đăng ký thêm listener `visibilitychange` để khi người dùng quay lại tab, số dư
+    tự cập nhật ngay 1 lần (nhớ cleanup trong hàm `return () => ...`).
+
+Bước 4: Kiểm thử & Đối chứng hiệu năng (Verification)
+  - Chạy toàn bộ test frontend hiện có (`npm test` trong thư mục `frontend/`) để
+    đảm bảo không phát sinh hồi quy (regression).
+  - Mở Chrome DevTools -> tab Network (lọc request tới `127.0.0.1:8545`):
+    + Kịch bản 1: Tài khoản chưa mua vé nào (0 vé) -> xác nhận không còn lệnh
+      `ownerOf` nào được bắn ra.
+    + Kịch bản 2: Tài khoản mua 2 vé trong sự kiện đã mint 50 vé -> đếm tổng số
+      RPC call giảm mạnh so với trước khi sửa.
+    + Kịch bản 3: Chuyển nhượng (transfer) 1 vé sang ví khác -> tải lại trang,
+      xác nhận vé đã chuyển biến mất khỏi ví cũ và hiện đúng ở ví mới.
+    + Kịch bản 4: Đứng yên 30 giây trên trang -> xác nhận chỉ có tối đa 2 lệnh
+      `eth_getBalance` thay vì 30 lệnh như cũ.
+
+================================================================================
+HẾT KẾ HOẠCH
+================================================================================
