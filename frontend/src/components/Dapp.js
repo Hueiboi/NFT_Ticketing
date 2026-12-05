@@ -29,10 +29,14 @@ import { MyTickets } from "./tabs/MyTickets";
 import { EntryGate } from "./tabs/EntryGate";
 import { CreateEvent } from "./tabs/CreateEvent";
 import { MyEvents } from "./tabs/MyEvents";
+import { fetchOwnedTickets, runInBatches } from "../utils/rpcHelpers";
 
 const HARDHAT_NETWORK_ID = "31337";
 const HARDHAT_CHAIN_HEX = "0x7a69";
 const LOCAL_RPC_URL = "http://127.0.0.1:8545";
+const BALANCE_POLL_INTERVAL_MS = 15000;
+const EVENT_LOAD_BATCH_SIZE = 5;
+
 
 function getRpcErrorMessage(error) {
   if (error?.code === 4001 || error?.code === "ACTION_REJECTED") {
@@ -54,6 +58,7 @@ function shortenAddress(address) {
   if (!address) return "";
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
+
 
 export function Dapp() {
   const [selectedAddress, setSelectedAddress] = useState(undefined);
@@ -110,10 +115,8 @@ export function Dapp() {
         const eventAddresses = await creator.getEvents();
         const contractRunner = addr ? provider.getSigner(0) : provider;
         const currentUser = addr ? addr.toLowerCase() : null;
-        const eventsData = [];
 
-        for (let i = 0; i < eventAddresses.length; i++) {
-          const eventAddr = eventAddresses[i];
+        const fetchEventSummary = async (eventAddr) => {
           const thisEvent = new ethers.Contract(
             eventAddr,
             EventArtifact.abi,
@@ -130,6 +133,7 @@ export function Dapp() {
             price,
             stage,
             revenue,
+            balanceBN,
           ] = await Promise.all([
             thisEvent.owner(),
             thisEvent.name(),
@@ -140,32 +144,20 @@ export function Dapp() {
             thisEvent.price(),
             thisEvent.stage(),
             provider.getBalance(eventAddr),
+            currentUser ? thisEvent.balanceOf(addr) : Promise.resolve(null),
           ]);
 
           const totalMinted = totalMintedBN.toNumber();
-          const myTickets = [];
-          const myTicketsID = [];
-          let myTicketsNum = 0;
+          const myTicketsNum = balanceBN ? balanceBN.toNumber() : 0;
+          const { myTickets, myTicketsID } = await fetchOwnedTickets(
+            thisEvent,
+            addr,
+            currentUser,
+            myTicketsNum,
+            totalMinted
+          );
 
-          if (currentUser) {
-            const balanceBN = await thisEvent.balanceOf(addr);
-            myTicketsNum = balanceBN.toNumber();
-
-            for (let j = 0; j < totalMinted; j++) {
-              try {
-                const ticketOwner = await thisEvent.ownerOf(j);
-                if (ticketOwner.toLowerCase() === currentUser) {
-                  const used = await thisEvent.isUsed(j);
-                  myTickets.push({ ticketID: j, isUsed: used });
-                  myTicketsID.push(j);
-                }
-              } catch {
-                // Skip non-existent token IDs
-              }
-            }
-          }
-
-          eventsData.push({
+          return {
             contract: thisEvent,
             contractAddress: eventAddr,
             owner,
@@ -182,8 +174,14 @@ export function Dapp() {
             myTicketsNum,
             myTicketsID,
             myTickets,
-          });
-        }
+          };
+        };
+
+        const eventsData = await runInBatches(
+          eventAddresses,
+          EVENT_LOAD_BATCH_SIZE,
+          fetchEventSummary
+        );
 
         if (
           requestId === eventsRequestIdRef.current &&
@@ -246,11 +244,26 @@ export function Dapp() {
     getEventsData(selectedAddress, web3Provider, signerCreator);
 
     const pollInterval = setInterval(() => {
-      updateBalance(selectedAddress, web3Provider).catch(() => {});
-    }, 1000);
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        updateBalance(selectedAddress, web3Provider).catch(() => {});
+      }
+    }, BALANCE_POLL_INTERVAL_MS);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        updateBalance(selectedAddress, web3Provider).catch(() => {});
+      }
+    };
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
 
     return () => {
       clearInterval(pollInterval);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      }
       eventsRequestIdRef.current += 1;
     };
   }, [selectedAddress, updateBalance, getEventsData]);
