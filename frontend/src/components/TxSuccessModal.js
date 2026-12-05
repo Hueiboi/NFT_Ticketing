@@ -63,10 +63,20 @@ export function TxSuccessModal({
               display="flex"
               alignItems="center"
               justifyContent="center"
-              fontWeight="700"
-              fontSize="sm"
             >
-              ✓
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#10B981"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
             </Box>
             <Text fontSize="lg" fontWeight="700">
               {title}

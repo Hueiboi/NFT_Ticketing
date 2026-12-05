@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
   Badge,
   Box,
@@ -7,6 +7,9 @@ import {
   Heading,
   HStack,
   Image,
+  Input,
+  InputGroup,
+  InputLeftElement,
   SimpleGrid,
   Spinner,
   TabPanel,
@@ -14,6 +17,11 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { getEventCover } from "../../utils/eventCover";
+
+function shortenAddress(address) {
+  if (!address || address.length < 10) return address || "";
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
 
 export function BuyTickets({
   events,
@@ -24,7 +32,26 @@ export function BuyTickets({
   onSelectPurchase,
   onGoToOrganizer,
 }) {
-  const activeEvents = (events || []).filter((e) => e.stage === 1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+
+  const activeEvents = useMemo(
+    () => (events || []).filter((e) => e.stage === 1),
+    [events]
+  );
+
+  const filteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return activeEvents.filter((e) => {
+      if (onlyAvailable && e.numTicketsLeft === 0) return false;
+      if (!q) return true;
+      return (
+        e.name.toLowerCase().includes(q) ||
+        e.symbol.toLowerCase().includes(q) ||
+        e.contractAddress.toLowerCase().includes(q)
+      );
+    });
+  }, [activeEvents, searchQuery, onlyAvailable]);
 
   async function handleBuyClick(eventItem) {
     if (!selectedAddress) {
@@ -41,7 +68,7 @@ export function BuyTickets({
         align={{ base: "start", md: "end" }}
         direction={{ base: "column", md: "row" }}
         gap={4}
-        mb={8}
+        mb={6}
       >
         <Box>
           <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700">
@@ -65,6 +92,95 @@ export function BuyTickets({
           {activeEvents.length} sự kiện đang mở bán
         </Badge>
       </Flex>
+
+      {/* OpenSea-style Marketplace Search & Filter Bar */}
+      {!eventsLoading && activeEvents.length > 0 && (
+        <Flex
+          direction={{ base: "column", sm: "row" }}
+          gap={3}
+          mb={6}
+          align={{ base: "stretch", sm: "center" }}
+          justify="space-between"
+        >
+          <InputGroup maxW={{ base: "full", sm: "380px" }}>
+            <InputLeftElement pointerEvents="none" h="42px">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#8B949E"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </InputLeftElement>
+            <Input
+              aria-label="Tìm kiếm sự kiện"
+              placeholder="Tìm theo tên hoặc ký hiệu sự kiện..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              h="42px"
+              bg="#0c0c0c"
+              border="1px solid"
+              borderColor="#202020"
+              borderRadius="12px"
+              color="#ffffff"
+              fontSize="sm"
+              _placeholder={{ color: "#8B949E" }}
+              _focus={{
+                borderColor: "#83c3ff",
+                boxShadow: "0 0 0 1px #83c3ff",
+              }}
+            />
+          </InputGroup>
+
+          <HStack spacing={2}>
+            <Button
+              size="sm"
+              h="38px"
+              px={4}
+              borderRadius="9999px"
+              bg={!onlyAvailable ? "#83c3ff" : "#0c0c0c"}
+              color={!onlyAvailable ? "#000000" : "#acacac"}
+              border="1px solid"
+              borderColor={!onlyAvailable ? "#83c3ff" : "#202020"}
+              fontWeight="600"
+              _hover={
+                !onlyAvailable
+                  ? { bg: "#a2d3ff" }
+                  : { borderColor: "#83c3ff", color: "#ffffff" }
+              }
+              onClick={() => setOnlyAvailable(false)}
+            >
+              Tất cả ({activeEvents.length})
+            </Button>
+            <Button
+              size="sm"
+              h="38px"
+              px={4}
+              borderRadius="9999px"
+              bg={onlyAvailable ? "#83c3ff" : "#0c0c0c"}
+              color={onlyAvailable ? "#000000" : "#acacac"}
+              border="1px solid"
+              borderColor={onlyAvailable ? "#83c3ff" : "#202020"}
+              fontWeight="600"
+              _hover={
+                onlyAvailable
+                  ? { bg: "#a2d3ff" }
+                  : { borderColor: "#83c3ff", color: "#ffffff" }
+              }
+              onClick={() => setOnlyAvailable(true)}
+            >
+              Còn vé
+            </Button>
+          </HStack>
+        </Flex>
+      )}
 
       {eventsLoading ? (
         <Flex justify="center" align="center" py={16} gap={3}>
@@ -97,9 +213,22 @@ export function BuyTickets({
             Đi tới Ban tổ chức
           </Button>
         </Box>
+      ) : filteredEvents.length === 0 ? (
+        <Box
+          p={10}
+          bg="#0c0c0c"
+          border="1px solid"
+          borderColor="#202020"
+          borderRadius="16px"
+          textAlign="center"
+        >
+          <Text fontSize="md" color="#acacac">
+            Không tìm thấy sự kiện phù hợp với bộ lọc hiện tại.
+          </Text>
+        </Box>
       ) : (
         <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
-          {activeEvents.map((eventItem, index) => {
+          {filteredEvents.map((eventItem, index) => {
             const soldOut = eventItem.numTicketsLeft === 0;
             const coverSrc = getEventCover(eventItem.contractAddress, index);
 
@@ -117,13 +246,13 @@ export function BuyTickets({
                 _hover={{
                   transform: "translateY(-4px)",
                   borderColor: "#83c3ff",
-                  boxShadow: "0 14px 30px rgba(131, 195, 255, 0.12)",
+                  boxShadow: "0 14px 32px rgba(131, 195, 255, 0.14)",
                 }}
               >
-                {/* Art Cover Banner with Zoom & Dark Gradient Overlay */}
+                {/* OpenSea Artwork Media Header (200px clean cover) */}
                 <Box
                   position="relative"
-                  h="160px"
+                  h="200px"
                   overflow="hidden"
                   bg="#141414"
                   borderBottom="1px solid"
@@ -132,6 +261,7 @@ export function BuyTickets({
                   <Image
                     src={coverSrc}
                     alt={`${eventItem.name} cover`}
+                    loading="lazy"
                     w="100%"
                     h="100%"
                     objectFit="cover"
@@ -141,13 +271,13 @@ export function BuyTickets({
                   <Box
                     position="absolute"
                     inset={0}
-                    bgGradient="linear(180deg, rgba(12,12,12,0.35) 0%, rgba(12,12,12,0.95) 100%)"
+                    bgGradient="linear(180deg, rgba(12,12,12,0.35) 0%, rgba(12,12,12,0.92) 100%)"
                   />
                   <Flex
                     position="relative"
                     zIndex={1}
                     h="100%"
-                    p={5}
+                    p={4}
                     direction="column"
                     justify="space-between"
                   >
@@ -170,11 +300,15 @@ export function BuyTickets({
                         px={2.5}
                         py={1}
                         borderRadius="9999px"
-                        bg="rgba(16, 185, 129, 0.2)"
+                        bg={
+                          soldOut
+                            ? "rgba(244, 63, 94, 0.2)"
+                            : "rgba(16, 185, 129, 0.2)"
+                        }
                         backdropFilter="blur(6px)"
                         border="1px solid"
-                        borderColor="#10B981"
-                        color="#10B981"
+                        borderColor={soldOut ? "#F43F5E" : "#10B981"}
+                        color={soldOut ? "#F43F5E" : "#10B981"}
                         fontSize="xs"
                         textTransform="none"
                       >
@@ -182,22 +316,17 @@ export function BuyTickets({
                       </Badge>
                     </HStack>
 
-                    <Text
-                      fontFamily="mono"
-                      fontSize="xs"
-                      color="#acacac"
-                      isTruncated
-                    >
-                      {eventItem.contractAddress}
+                    <Text fontFamily="mono" fontSize="xs" color="#acacac">
+                      {shortenAddress(eventItem.contractAddress)}
                     </Text>
                   </Flex>
                 </Box>
 
-                {/* Card Body */}
-                <VStack align="stretch" spacing={4} p={5} pb={{ base: 5, md: "76px" }}>
+                {/* Compact OpenSea Card Body (zero dead bottom gap) */}
+                <VStack align="stretch" spacing={3.5} p={5}>
                   <Box>
                     <Text
-                      fontSize="xl"
+                      fontSize="lg"
                       fontWeight="700"
                       color="#ffffff"
                       isTruncated
@@ -220,7 +349,7 @@ export function BuyTickets({
                         Giá vé
                       </Text>
                       <Text
-                        fontSize="lg"
+                        fontSize="md"
                         fontWeight="700"
                         fontFamily="mono"
                         color="#ffffff"
@@ -244,30 +373,25 @@ export function BuyTickets({
                   </HStack>
                 </VStack>
 
-                {/* OpenSea Slide-up Hover Action Bar */}
+                {/* Iconic OpenSea Flush Bottom Slide-up Buy Drawer */}
                 <Box
                   position={{ base: "relative", md: "absolute" }}
                   left={0}
                   right={0}
                   bottom={0}
-                  px={5}
-                  pb={5}
-                  pt={2}
-                  bg="linear-gradient(180deg, rgba(12,12,12,0) 0%, #0c0c0c 30%)"
                   transform={{ base: "translateY(0)", md: "translateY(100%)" }}
-                  opacity={{ base: 1, md: 0 }}
-                  transition="all 250ms cubic-bezier(0.16, 1, 0.3, 1)"
-                  _groupHover={{ transform: "translateY(0)", opacity: 1 }}
-                  _groupFocusWithin={{ transform: "translateY(0)", opacity: 1 }}
+                  transition="transform 250ms cubic-bezier(0.16, 1, 0.3, 1)"
+                  _groupHover={{ transform: "translateY(0)" }}
+                  _groupFocusWithin={{ transform: "translateY(0)" }}
                 >
                   <Button
                     w="full"
-                    h="44px"
+                    h="48px"
                     bg="#83c3ff"
                     color="#000000"
                     fontWeight="700"
                     fontSize="sm"
-                    borderRadius="12px"
+                    borderRadius="0"
                     isDisabled={soldOut || !!txBeingSent}
                     _hover={{ bg: "#a2d3ff" }}
                     onClick={() => handleBuyClick(eventItem)}

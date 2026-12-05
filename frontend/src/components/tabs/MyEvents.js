@@ -273,8 +273,8 @@ export function MyEvents({
                         color="#ffffff"
                         fontFamily="mono"
                         fontSize="xs"
-                        _placeholder={{ color: "#64748B" }}
-                        _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                        _placeholder={{ color: "#8B949E" }}
+                        _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
                       />
                       <Button
                         type="submit"

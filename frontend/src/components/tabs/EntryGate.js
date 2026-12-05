@@ -236,7 +236,7 @@ export function EntryGate({
                     borderColor="#202020"
                     borderRadius="12px"
                     color="#ffffff"
-                    _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                    _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
                     onChange={(e) => {
                       setEventAddress(e.target.value);
                       setScanning(false);
@@ -308,7 +308,7 @@ export function EntryGate({
                       color="#ffffff"
                       fontFamily="mono"
                       fontSize="xs"
-                      _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                      _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
                       placeholder='{"contractAddress":"0x...","tokenId":0,"timestamp":...,"signature":"0x..."}'
                       onChange={(e) => setRaw(e.target.value)}
                     />
@@ -375,10 +375,20 @@ export function EntryGate({
                 display="flex"
                 alignItems="center"
                 justifyContent="center"
-                fontWeight="700"
-                fontSize="sm"
               >
-                ✓
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
               </Box>
               <Text>Soát vé thành công</Text>
             </HStack>

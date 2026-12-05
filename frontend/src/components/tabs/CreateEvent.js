@@ -109,8 +109,8 @@ export function CreateEvent({
                 borderRadius="12px"
                 h="44px"
                 color="#ffffff"
-                _placeholder={{ color: "#64748B" }}
-                _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                _placeholder={{ color: "#8B949E" }}
+                _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
               />
             </FormControl>
 
@@ -131,8 +131,8 @@ export function CreateEvent({
                 h="44px"
                 color="#ffffff"
                 fontFamily="mono"
-                _placeholder={{ color: "#64748B" }}
-                _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                _placeholder={{ color: "#8B949E" }}
+                _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
               />
             </FormControl>
 
@@ -154,8 +154,8 @@ export function CreateEvent({
                 h="44px"
                 color="#ffffff"
                 fontFamily="mono"
-                _placeholder={{ color: "#64748B" }}
-                _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                _placeholder={{ color: "#8B949E" }}
+                _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
               />
             </FormControl>
 
@@ -178,8 +178,8 @@ export function CreateEvent({
                 h="44px"
                 color="#ffffff"
                 fontFamily="mono"
-                _placeholder={{ color: "#64748B" }}
-                _focus={{ borderColor: "#83c3ff", boxShadow: "none" }}
+                _placeholder={{ color: "#8B949E" }}
+                _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
               />
             </FormControl>
           </SimpleGrid>

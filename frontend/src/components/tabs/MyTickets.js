@@ -257,7 +257,7 @@ export function MyTickets({
                   {/* Synced Art Cover Banner */}
                   <Box
                     position="relative"
-                    h="140px"
+                    h="168px"
                     overflow="hidden"
                     bg="#141414"
                     borderBottom="1px solid"
@@ -266,6 +266,7 @@ export function MyTickets({
                     <Image
                       src={coverSrc}
                       alt={`${eventItem.name} cover`}
+                      loading="lazy"
                       w="100%"
                       h="100%"
                       objectFit="cover"
