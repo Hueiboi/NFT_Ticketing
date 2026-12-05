@@ -100,3 +100,5 @@ Tạo Project từ repository, đặt **Root Directory** là `frontend`, Framewo
 ### Render
 
 Tạo **Blueprint** từ repository và Render sẽ đọc [render.yaml](./render.yaml). Điền các biến môi trường được yêu cầu trong dashboard rồi chạy deploy. Cấu hình build/publish và fallback URL phía client đã có trong blueprint.
+
+Nếu website báo không kết nối được Sepolia, kiểm tra `REACT_APP_RPC_URL` trên Render. Giá trị `/rpc` chỉ dùng cho proxy local; trên Static Site, đường dẫn này trả về `index.html`, không phải JSON-RPC. Đổi sang RPC HTTPS của Sepolia và chọn **Save, rebuild, and deploy** vì biến `REACT_APP_*` được nhúng lúc build. Xác minh RPC trả `eth_chainId = 0xaa36a7`, `eth_getCode` tại địa chỉ EventCreator khác `0x`, và gọi được `getEvents()` với ABI của dự án.

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ethers } from "ethers";
 import { connectWalletAccount } from "../utils/walletConnection";
+import { validateBlockchainConnection, getBlockchainLoadError } from "../utils/blockchainConnection";
 import {
   getExplorerAddressUrl,
   getExplorerTxUrl,
@@ -63,7 +64,9 @@ const CONFIG_ERROR =
     !process.env.REACT_APP_CHAIN_ID ||
     !process.env.REACT_APP_EVENT_CREATOR_ADDRESS)
     ? "Thiếu cấu hình blockchain: đặt REACT_APP_RPC_URL, REACT_APP_CHAIN_ID và REACT_APP_EVENT_CREATOR_ADDRESS trên Render rồi chọn Save, rebuild, and deploy."
-    : "";
+    : !ethers.utils.isAddress(EVENT_CREATOR_ADDRESS || "")
+      ? "REACT_APP_EVENT_CREATOR_ADDRESS không phải địa chỉ contract hợp lệ."
+      : "";
 
 function getRpcErrorMessage(error) {
   if (error?.code === 4001 || error?.code === "ACTION_REJECTED") {
@@ -197,8 +200,12 @@ export function Dapp() {
       }
 
       const requestId = ++eventsRequestIdRef.current;
+      let loadStage = "connection";
       try {
+        await validateBlockchainConnection(provider, EVENT_CREATOR_ADDRESS, NETWORK_ID, NETWORK_NAME);
+        loadStage = "factory";
         const eventAddresses = await creator.getEvents();
+        loadStage = "events";
         const contractRunner = addr ? provider.getSigner(addr) : provider;
         const currentUser = addr ? addr.toLowerCase() : null;
 
@@ -282,7 +289,7 @@ export function Dapp() {
         if (requestId === eventsRequestIdRef.current) {
           setRpcConnected(false);
           setRpcError(
-            `Không thể kết nối mạng ${NETWORK_NAME} (Chain ID ${NETWORK_ID}). Hãy kiểm tra cấu hình RPC và địa chỉ contract.`
+            getBlockchainLoadError(err, loadStage, NETWORK_NAME, NETWORK_ID)
           );
           setEventsLoading(false);
         }
