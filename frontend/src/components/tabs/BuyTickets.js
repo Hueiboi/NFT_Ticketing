@@ -26,6 +26,9 @@ function shortenAddress(address) {
 export function BuyTickets({
   events,
   eventsLoading,
+  refreshingEvents,
+  onRefreshEvents,
+  currencySymbol = "ETH",
   selectedAddress,
   txBeingSent,
   connectWallet,
@@ -68,7 +71,7 @@ export function BuyTickets({
         align={{ base: "start", md: "end" }}
         direction={{ base: "column", md: "row" }}
         gap={4}
-        mb={6}
+        mb={{ base: 5, md: 6 }}
       >
         <Box>
           <Heading fontSize={{ base: "2xl", md: "3xl" }} fontWeight="700">
@@ -78,19 +81,40 @@ export function BuyTickets({
             Chọn sự kiện đang mở bán để sở hữu vé NFT ERC-721 chính chủ trên ví MetaMask.
           </Text>
         </Box>
-        <Badge
-          px={3}
-          py={1.5}
-          borderRadius="9999px"
-          bg="#0c0c0c"
-          border="1px solid"
-          borderColor="#202020"
-          color="#83c3ff"
-          fontFamily="mono"
-          textTransform="none"
-        >
-          {activeEvents.length} sự kiện đang mở bán
-        </Badge>
+        <HStack spacing={2.5} flexWrap="wrap">
+          <Badge
+            px={3}
+            py={1.5}
+            borderRadius="9999px"
+            bg="#0c0c0c"
+            border="1px solid"
+            borderColor="#202020"
+            color="#83c3ff"
+            fontFamily="mono"
+            textTransform="none"
+          >
+            {activeEvents.length} sự kiện đang mở bán
+          </Badge>
+          {onRefreshEvents && (
+            <Button
+              size="sm"
+              h="32px"
+              px={3}
+              borderRadius="9999px"
+              bg="#0c0c0c"
+              color="#acacac"
+              border="1px solid"
+              borderColor="#202020"
+              fontSize="xs"
+              isLoading={refreshingEvents}
+              loadingText="Đang tải"
+              _hover={{ color: "#ffffff", borderColor: "#83c3ff" }}
+              onClick={onRefreshEvents}
+            >
+              Làm mới
+            </Button>
+          )}
+        </HStack>
       </Flex>
 
       {/* OpenSea-style Marketplace Search & Filter Bar */}
@@ -185,11 +209,13 @@ export function BuyTickets({
       {eventsLoading ? (
         <Flex justify="center" align="center" py={16} gap={3}>
           <Spinner color="#83c3ff" />
-          <Text color="#acacac">Đang tải danh sách sự kiện từ Blockchain...</Text>
+          <Text color="#acacac" fontSize={{ base: "sm", md: "md" }}>
+            Đang tải danh sách sự kiện từ Blockchain...
+          </Text>
         </Flex>
       ) : activeEvents.length === 0 ? (
         <Box
-          p={10}
+          p={{ base: 6, md: 10 }}
           bg="#0c0c0c"
           border="1px solid"
           borderColor="#202020"
@@ -203,6 +229,8 @@ export function BuyTickets({
             Ban tổ chức cần tạo sự kiện mới và chuyển trạng thái sang Active trong mục Ban tổ chức.
           </Text>
           <Button
+            w={{ base: "full", sm: "auto" }}
+            h="44px"
             bg="#83c3ff"
             color="#000000"
             fontWeight="700"
@@ -227,7 +255,7 @@ export function BuyTickets({
           </Text>
         </Box>
       ) : (
-        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={{ base: 4, md: 6 }}>
           {filteredEvents.map((eventItem, index) => {
             const soldOut = eventItem.numTicketsLeft === 0;
             const coverSrc = getEventCover(eventItem.contractAddress, index);
@@ -244,7 +272,7 @@ export function BuyTickets({
                 borderRadius="16px"
                 transition="all 250ms cubic-bezier(0.16, 1, 0.3, 1)"
                 _hover={{
-                  transform: "translateY(-4px)",
+                  transform: { base: "none", md: "translateY(-4px)" },
                   borderColor: "#83c3ff",
                   boxShadow: "0 14px 32px rgba(131, 195, 255, 0.14)",
                 }}
@@ -252,7 +280,7 @@ export function BuyTickets({
                 {/* OpenSea Artwork Media Header (200px clean cover) */}
                 <Box
                   position="relative"
-                  h="200px"
+                  h={{ base: "160px", md: "200px" }}
                   overflow="hidden"
                   bg="#141414"
                   borderBottom="1px solid"
@@ -266,7 +294,7 @@ export function BuyTickets({
                     h="100%"
                     objectFit="cover"
                     transition="transform 300ms ease"
-                    _groupHover={{ transform: "scale(1.06)" }}
+                    _groupHover={{ transform: { base: "none", md: "scale(1.06)" } }}
                   />
                   <Box
                     position="absolute"
@@ -277,7 +305,7 @@ export function BuyTickets({
                     position="relative"
                     zIndex={1}
                     h="100%"
-                    p={4}
+                    p={{ base: 4, sm: 5 }}
                     direction="column"
                     justify="space-between"
                   >
@@ -323,10 +351,10 @@ export function BuyTickets({
                 </Box>
 
                 {/* Compact OpenSea Card Body (zero dead bottom gap) */}
-                <VStack align="stretch" spacing={3.5} p={5}>
+                <VStack align="stretch" spacing={{ base: 3, sm: 3.5 }} p={{ base: 4, sm: 5 }}>
                   <Box>
                     <Text
-                      fontSize="lg"
+                      fontSize={{ base: "lg", sm: "xl" }}
                       fontWeight="700"
                       color="#ffffff"
                       isTruncated
@@ -349,12 +377,12 @@ export function BuyTickets({
                         Giá vé
                       </Text>
                       <Text
-                        fontSize="md"
+                        fontSize={{ base: "md", sm: "lg" }}
                         fontWeight="700"
                         fontFamily="mono"
                         color="#ffffff"
                       >
-                        {eventItem.priceEth} ETH
+                        {eventItem.priceEth} {currencySymbol}
                       </Text>
                     </Box>
                     <Box textAlign="right">
@@ -373,7 +401,7 @@ export function BuyTickets({
                   </HStack>
                 </VStack>
 
-                {/* Iconic OpenSea Flush Bottom Slide-up Buy Drawer */}
+                {/* Iconic OpenSea Flush Bottom Slide-up Buy Drawer (always visible on mobile) */}
                 <Box
                   position={{ base: "relative", md: "absolute" }}
                   left={0}

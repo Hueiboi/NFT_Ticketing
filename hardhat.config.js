@@ -3,4 +3,17 @@ require("@nomicfoundation/hardhat-toolbox");
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: "0.8.17",
+  networks: {
+    ...(process.env.SEPOLIA_RPC_URL
+      ? {
+          sepolia: {
+            url: process.env.SEPOLIA_RPC_URL,
+            chainId: 11155111,
+            accounts: process.env.SEPOLIA_PRIVATE_KEY
+              ? [process.env.SEPOLIA_PRIVATE_KEY]
+              : [],
+          },
+        }
+      : {}),
+  },
 };

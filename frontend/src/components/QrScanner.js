@@ -65,7 +65,19 @@ export function QrScanner({ onScan }) {
         borderRadius="12px"
         overflow="hidden"
       >
-        <Box id={id} minH="220px" />
+        <Box
+          id={id}
+          minH={{ base: "240px", sm: "280px" }}
+          sx={{
+            "& video": {
+              width: "100% !important",
+              height: "auto !important",
+              maxHeight: { base: "320px", sm: "380px" },
+              objectFit: "cover",
+              display: "block",
+            },
+          }}
+        />
         <Box
           position="absolute"
           left="8%"
@@ -88,6 +100,7 @@ export function QrScanner({ onScan }) {
           borderColor="#F43F5E"
           borderRadius="12px"
           color="#F43F5E"
+          fontSize="sm"
         >
           <AlertIcon color="#F43F5E" />
           {error}

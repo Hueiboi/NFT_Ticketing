@@ -16,6 +16,7 @@ const ERROR_CODE_TX_REJECTED_BY_USER = 4001;
 
 export function CreateEvent({
   eventCreator,
+  currencySymbol = "ETH",
   txBeingSent,
   setTxBeingSent,
   setTransactionError,
@@ -75,13 +76,13 @@ export function CreateEvent({
 
   return (
     <Box
-      p={6}
+      p={{ base: 4, sm: 6 }}
       bg="#0c0c0c"
       border="1px solid"
       borderColor="#202020"
       borderRadius="16px"
     >
-      <Box mb={6}>
+      <Box mb={{ base: 5, sm: 6 }}>
         <Heading fontSize="xl" fontWeight="700" color="#ffffff">
           Tạo sự kiện mới
         </Heading>
@@ -108,6 +109,7 @@ export function CreateEvent({
                 borderColor="#202020"
                 borderRadius="12px"
                 h="44px"
+                fontSize={{ base: "16px", md: "sm" }}
                 color="#ffffff"
                 _placeholder={{ color: "#8B949E" }}
                 _focus={{ borderColor: "#83c3ff", boxShadow: "0 0 0 1px #83c3ff" }}
@@ -129,6 +131,7 @@ export function CreateEvent({
                 borderColor="#202020"
                 borderRadius="12px"
                 h="44px"
+                fontSize={{ base: "16px", md: "sm" }}
                 color="#ffffff"
                 fontFamily="mono"
                 _placeholder={{ color: "#8B949E" }}
@@ -144,6 +147,7 @@ export function CreateEvent({
                 id="create-num-tickets"
                 type="number"
                 min="1"
+                inputMode="numeric"
                 placeholder="Ví dụ: 50"
                 value={numTickets}
                 onChange={(e) => setNumTickets(e.target.value)}
@@ -152,6 +156,7 @@ export function CreateEvent({
                 borderColor="#202020"
                 borderRadius="12px"
                 h="44px"
+                fontSize={{ base: "16px", md: "sm" }}
                 color="#ffffff"
                 fontFamily="mono"
                 _placeholder={{ color: "#8B949E" }}
@@ -161,13 +166,14 @@ export function CreateEvent({
 
             <FormControl isRequired>
               <FormLabel htmlFor="create-price" fontSize="sm" color="#acacac">
-                Giá vé (ETH)
+                Giá vé ({currencySymbol})
               </FormLabel>
               <Input
                 id="create-price"
                 type="number"
                 step="any"
                 min="0"
+                inputMode="decimal"
                 placeholder="Ví dụ: 0.05"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -176,6 +182,7 @@ export function CreateEvent({
                 borderColor="#202020"
                 borderRadius="12px"
                 h="44px"
+                fontSize={{ base: "16px", md: "sm" }}
                 color="#ffffff"
                 fontFamily="mono"
                 _placeholder={{ color: "#8B949E" }}
@@ -188,7 +195,7 @@ export function CreateEvent({
             type="submit"
             alignSelf={{ base: "stretch", md: "flex-start" }}
             px={8}
-            h="44px"
+            h="46px"
             bg="#83c3ff"
             color="#000000"
             fontWeight="700"

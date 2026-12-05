@@ -59,6 +59,9 @@ export async function createTicketQr(contract, tokenId, selectedAddress) {
 }
 
 export async function verifyTicketQr(raw, contract, selectedAddress) {
+  if (!ethers.utils.isAddress(selectedAddress || "")) {
+    throw new Error("Chưa có địa chỉ ví soát vé hợp lệ. Hãy kết nối lại ví Ban tổ chức hoặc Staff.");
+  }
   const payload = parseTicketQr(raw);
   if (payload.contractAddress.toLowerCase() !== contract.address.toLowerCase()) {
     throw new Error("Mã QR không thuộc sự kiện đã chọn.");
@@ -89,5 +92,28 @@ export function qrErrorMessage(error) {
   if (error?.code === 4001 || error?.code === "ACTION_REJECTED" || error?.error?.code === 4001) {
     return "Bạn đã hủy yêu cầu trên ví. Có thể thử lại khi sẵn sàng.";
   }
+  const messages = [error?.reason, error?.data?.message, error?.error?.message, error?.message]
+    .filter(Boolean).join(" ");
+  if (/must provide (?:a permitted|an) ethereum address/i.test(messages)) {
+    return "MetaMask từ chối quyền dùng tài khoản trên mạng hiện tại. Bấm ‘Cấp lại quyền kết nối ví’, chọn tài khoản Ban tổ chức/Staff cho đúng mạng, rồi quét QR mới.";
+  }
   return error?.reason || error?.data?.message || error?.message || "Không thể xử lý mã QR. Vui lòng thử lại.";
+}
+
+export async function getGateContract(contract, selectedAddress) {
+  if (!ethers.utils.isAddress(selectedAddress || "")) {
+    throw new Error("Chưa có địa chỉ ví soát vé hợp lệ. Hãy kết nối lại ví Ban tổ chức hoặc Staff.");
+  }
+  if (!ethers.utils.isAddress(contract?.address || "")) {
+    throw new Error("Địa chỉ contract sự kiện không hợp lệ. Hãy tải lại danh sách sự kiện.");
+  }
+  const provider = contract.signer?.provider;
+  if (!provider?.listAccounts || !provider?.getSigner) {
+    throw new Error("Chưa kết nối ví để soát vé. Hãy kết nối lại MetaMask.");
+  }
+  const accounts = await provider.listAccounts();
+  if (!accounts.some((address) => address.toLowerCase() === selectedAddress.toLowerCase())) {
+    throw new Error("Ví soát vé đã ngắt kết nối hoặc đổi tài khoản. Hãy kết nối lại ví Ban tổ chức/Staff rồi quét QR mới.");
+  }
+  return contract.connect(provider.getSigner(selectedAddress));
 }
