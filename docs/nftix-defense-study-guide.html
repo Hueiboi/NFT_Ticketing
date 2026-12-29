@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFTix Defense Hub — Cẩm nang Ôn tập &amp; Bảo vệ Đồ án Blockchain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — Educational Platform (ui-ux-pro-max verified palette)
+       Primary: Indigo #4F46E5 | Progress: Teal #0D9488 | CTA: Orange #EA580C
+       Typography: Be Vietnam Pro (VN optimized) + JetBrains Mono
+       ========================================================================== */
+    :root {
+      --bg: #F6F8FC;
+      --bg-subtle: #EEF2FF;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #C7D2FE;
+
+      --text: #1E1B4B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --primary-border: #C7D2FE;
+
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --teal-border: #99F6E4;
+
+      --accent: #EA580C;
+      --accent-soft: #FFF7ED;
+      --accent-border: #FED7AA;
+
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --code-bg: #0F172A;
+      --code-text: #E2E8F0;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(30, 27, 75, 0.05);
+      --shadow-md: 0 6px 20px rgba(30, 27, 75, 0.06);
+      --shadow-lg: 0 14px 36px rgba(79, 70, 229, 0.10);
+
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --topbar-h: 68px;
+      --sidebar-w: 276px;
+      --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-med: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 24px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessible Focus Ring */
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      z-index: 999;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    /* ==========================================================================
+       TOP LEARNING NAVBAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--topbar-h);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary) 0%, #6366F1 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #115E59;
+    }
+
+    .progress-mini-bar {
+      width: 72px;
+      height: 8px;
+      background: #CCFBF1;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-mini-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      border-radius: var(--radius-pill);
+      transition: width var(--transition-med);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      background: var(--surface-muted);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-active-quiz {
+      background: var(--accent-soft);
+      color: #9A3412;
+      border-color: var(--accent-border);
+    }
+    .btn-active-quiz:hover {
+      background: #FFEDD5;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+    }
+
+    /* ==========================================================================
+       LMS TWO-COLUMN LAYOUT
+       ========================================================================== */
+    .layout {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 32px;
+      padding: 28px 24px 72px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 20px);
+      max-height: calc(100vh - var(--topbar-h) - 36px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    section[id],
+    article[id] {
+      scroll-margin-top: calc(var(--topbar-h) + 24px);
+    }
+
+    .sidebar-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-link-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .nav-link.active .nav-badge {
+      background: #FFFFFF;
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .sidebar-card {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #EEF2FF 0%, #F0FDFA 100%);
+      border: 1px solid var(--border-strong);
+    }
+
+    .sidebar-card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-card p {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .reset-btn {
+      width: 100%;
+      min-height: 38px;
+      font-size: 0.8rem;
+    }
+
+    /* Main Content Column */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      min-width: 0;
+    }
+
+    /* ==========================================================================
+       HERO BANNER
+       ========================================================================== */
+    .hero {
+      background: linear-gradient(135deg, #312E81 0%, #4F46E5 55%, #0D9488 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.16), transparent 46%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      max-width: 28ch;
+    }
+
+    .hero-desc {
+      margin: 0 0 24px;
+      font-size: 0.98rem;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 66ch;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.2;
+      font-family: var(--font-mono);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       SECTION HEADERS & CARDS
+       ========================================================================== */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .stage-pill.indigo { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .stage-pill.teal { background: var(--teal-soft); color: #0F766E; border: 1px solid var(--teal-border); }
+    .stage-pill.orange { background: var(--accent-soft); color: #C2410C; border: 1px solid var(--accent-border); }
+    .stage-pill.danger { background: var(--danger-soft); color: #B91C1C; border: 1px solid var(--danger-border); }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-subtitle {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 72ch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       MENTAL MODEL (2 LAYERS + 4 STEPS)
+       ========================================================================== */
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .layer-card {
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .layer-card.onchain {
+      border-color: var(--primary-border);
+      background: linear-gradient(180deg, #F8F9FF 0%, #FFFFFF 42%);
+    }
+
+    .layer-card.offchain {
+      border-color: var(--teal-border);
+      background: linear-gradient(180deg, #F2FEFC 0%, #FFFFFF 42%);
+    }
+
+    .layer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .layer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-box.indigo { background: var(--primary-soft); color: var(--primary); }
+    .icon-box.teal { background: var(--teal-soft); color: var(--teal); }
+    .icon-box.orange { background: var(--accent-soft); color: var(--accent); }
+    .icon-box.danger { background: var(--danger-soft); color: var(--danger); }
+    .icon-box.success { background: var(--success-soft); color: var(--success); }
+
+    .layer-card h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+    }
+
+    .file-tag {
+      display: inline-block;
+      max-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.35;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .truth-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .truth-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .truth-bullet {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .onchain .truth-bullet { background: var(--primary-soft); color: var(--primary); }
+    .offchain .truth-bullet { background: var(--teal-soft); color: var(--teal); }
+
+    /* Interactive 4-Step Pipeline */
+    .pipeline-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pipeline-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .pipe-step-btn {
+      text-align: left;
+      padding: 14px;
+      min-height: 76px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+
+    .pipe-step-btn:hover {
+      border-color: var(--primary-border);
+      background: #FFFFFF;
+    }
+
+    .pipe-step-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
+    }
+
+    .pipe-step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.8;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .pipe-step-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.3;
+      display: block;
+    }
+
+    .pipe-detail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .pipe-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .pipe-col-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pipe-col p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Core Logic 5 Files Grid */
+    .core-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .core-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .core-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .core-card-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .core-fn {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--primary);
+      overflow-wrap: anywhere;
+    }
+
+    .core-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       STAGE 2 — 6 Q&A DEFENSE CARDS
+       ========================================================================== */
+    .qa-toolbar {
+      position: sticky;
+      top: calc(var(--topbar-h) + 10px);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .score-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .score-chip {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    button.jump-chip {
+      min-height: 36px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all var(--transition-fast);
+    }
+
+    button.jump-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    button.jump-chip.active-q {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .qa-card.jump-highlight {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+
+    .qa-card.hidden-by-focus {
+      display: none;
+    }
+
+    .qa-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qa-pager-status {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .qa-pager .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .score-chip.high { background: var(--success-soft); border-color: var(--success-border); color: #065F46; }
+    .score-chip.mid { background: var(--accent-soft); border-color: var(--accent-border); color: #9A3412; }
+    .score-chip.low { background: var(--danger-soft); border-color: var(--danger-border); color: #991B1B; }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .qa-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition-fast);
+    }
+
+    .qa-card.mastered {
+      border-color: var(--success-border);
+    }
+
+    .qa-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(180deg, #FAFBFD 0%, #FFFFFF 100%);
+    }
+
+    .qa-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .q-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .qa-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .master-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+    }
+
+    .master-toggle:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .master-toggle[aria-pressed="true"] {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .qa-body {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-box {
+      padding: 14px 16px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .question-box strong {
+      color: var(--primary);
+    }
+
+    /* Code Snippet Block */
+    .code-block {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      border: 1px solid #1E293B;
+    }
+
+    .code-comment { color: #94A3B8; }
+    .code-kw { color: #93C5FD; font-weight: 600; }
+    .code-hl {
+      background: rgba(250, 204, 21, 0.16);
+      color: #FEF08A;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Answer reveal wrapper (supports Quiz Mode) */
+    .answer-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-mode .answer-panel:not(.revealed) .answer-content {
+      display: none;
+    }
+
+    .reveal-btn {
+      display: none;
+      align-self: flex-start;
+    }
+
+    .quiz-mode .answer-panel:not(.revealed) .reveal-btn {
+      display: inline-flex;
+    }
+
+    .answer-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .answer-point {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.9rem;
+    }
+
+    .answer-point h4 {
+      margin: 0 0 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .answer-point p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .trap-callout {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.88rem;
+      color: #7C2D12;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .trap-callout svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    /* Inline code */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--primary-soft);
+      color: #3730A3;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .code-block code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* ==========================================================================
+       STAGE 3 — 3 BLIND SPOTS & DEFENSE SHIELDS
+       ========================================================================== */
+    .risk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .risk-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .risk-card.mastered {
+      border-color: var(--success-border);
+    }
+
+    .risk-header {
+      padding: 18px 24px;
+      background: linear-gradient(90deg, #FEF2F2 0%, #FFFFFF 65%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .risk-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .risk-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .risk-body {
+      padding: 20px 24px 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .risk-col {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .risk-col.weakness {
+      background: #FFFBFB;
+      border-color: var(--danger-border);
+    }
+
+    .risk-col.defense {
+      background: #F4FDF9;
+      border-color: var(--success-border);
+    }
+
+    .risk-col-head {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .risk-col.weakness .risk-col-head { color: #B91C1C; }
+    .risk-col.defense .risk-col-head { color: #047857; }
+
+    .risk-col ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .script-quote {
+      margin: 4px 0 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border-left: 3px solid var(--success);
+      font-size: 0.87rem;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    .upgrade-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .upgrade-chip {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--teal-soft);
+      color: #115E59;
+      border: 1px solid var(--teal-border);
+    }
+
+    /* ==========================================================================
+       GLOSSARY STRIP
+       ========================================================================== */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .glossary-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .glossary-term {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .glossary-def {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 16px 0 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px 16px 56px;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+        display: none;
+      }
+
+      .sidebar.open {
+        display: block;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pipeline-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pipe-detail {
+        grid-template-columns: 1fr;
+      }
+
+      .risk-body {
+        grid-template-columns: 1fr;
+      }
+
+      .sim-bar,
+      .node-inspector,
+      .fund-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sim-state-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 0 14px;
+      }
+      .brand-sub,
+      .progress-mini-bar {
+        display: none;
+      }
+      .hero {
+        padding: 24px 20px;
+      }
+      .layers-grid {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-tabs {
+        grid-template-columns: 1fr;
+      }
+      .qa-header {
+        flex-direction: column;
+      }
+      .btn-label-desktop {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       INTERACTIVE ARCHITECTURE DIAGRAM & LIVE FLOW SIMULATOR
+       ========================================================================== */
+    .diagram-shell {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .diagram-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .flow-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .flow-pill {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .flow-pill:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .flow-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }
+
+    .flow-pill.attack-pill {
+      border-color: var(--danger-border);
+      color: #B91C1C;
+      background: #FFFBFB;
+    }
+
+    .flow-pill.attack-pill.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+    }
+
+    .flow-pill.warn-pill {
+      border-color: var(--accent-border);
+      color: #C2410C;
+      background: #FFFBF7;
+    }
+
+    .flow-pill.warn-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.24);
+    }
+
+    .diagram-canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FAFBFD;
+      padding: 8px;
+    }
+
+    .arch-svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+      font-family: var(--font-sans);
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 200ms ease, filter 200ms ease;
+    }
+
+    .svg-node rect.node-box {
+      transition: stroke 180ms ease, stroke-width 180ms ease, fill 180ms ease;
+    }
+
+    .svg-node:hover rect.node-box {
+      stroke: var(--primary);
+      stroke-width: 2.4;
+    }
+
+    .svg-node.dimmed {
+      opacity: 0.26;
+    }
+
+    .svg-node.active-node rect.node-box {
+      stroke: var(--primary);
+      stroke-width: 3;
+      filter: drop-shadow(0 4px 10px rgba(79, 70, 229, 0.28));
+    }
+
+    .svg-node.step-current rect.node-box {
+      stroke: var(--teal);
+      stroke-width: 3.4;
+      filter: drop-shadow(0 0 12px rgba(13, 148, 136, 0.42));
+    }
+
+    .svg-node.step-blocked rect.node-box {
+      stroke: var(--danger);
+      stroke-width: 3.4;
+      fill: #FEF2F2;
+      filter: drop-shadow(0 0 12px rgba(220, 38, 38, 0.35));
+    }
+
+    .svg-node.step-warn rect.node-box {
+      stroke: var(--accent);
+      stroke-width: 3.4;
+      fill: #FFF7ED;
+      filter: drop-shadow(0 0 12px rgba(234, 88, 12, 0.35));
+    }
+
+    .svg-edge {
+      fill: none;
+      stroke: #CBD5E1;
+      stroke-width: 2;
+      transition: stroke 200ms ease, stroke-width 200ms ease, opacity 200ms ease;
+    }
+
+    .svg-edge.dimmed {
+      opacity: 0.16;
+    }
+
+    .svg-edge.active-edge {
+      stroke: var(--primary);
+      stroke-width: 2.8;
+      opacity: 1;
+    }
+
+    .svg-edge.step-edge {
+      stroke: var(--teal);
+      stroke-width: 3.4;
+      stroke-dasharray: 8 5;
+      animation: dashFlow 0.7s linear infinite;
+      opacity: 1;
+    }
+
+    .svg-edge.blocked-edge {
+      stroke: var(--danger);
+      stroke-width: 3.4;
+      stroke-dasharray: 6 4;
+      opacity: 1;
+    }
+
+    .svg-edge.bypass-edge {
+      stroke: var(--accent);
+      stroke-width: 3.2;
+      stroke-dasharray: 7 5;
+      animation: dashFlow 0.7s linear infinite;
+      opacity: 1;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -26; }
+    }
+
+    .sim-bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .sim-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sim-btns .btn {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+    }
+
+    .sim-caption {
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .sim-caption strong {
+      color: var(--primary);
+    }
+
+    .sim-state-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sim-state-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sim-state-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .sim-state-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .sim-state-val.ok { color: var(--success); }
+    .sim-state-val.bad { color: var(--danger); }
+    .sim-state-val.warn { color: var(--accent); }
+
+    .node-inspector {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #F8F9FF 0%, #FFFFFF 100%);
+      border: 1px solid var(--primary-border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .inspector-col-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .inspector-col p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8 FUNDAMENTAL BLOCKCHAIN Q&A CARDS
+       ========================================================================== */
+    .fund-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .fund-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fund-q {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .fund-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .fund-core {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .fund-nftix {
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--teal-soft);
+      border-left: 3px solid var(--teal);
+      font-size: 0.84rem;
+      color: #115E59;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print-friendly Exam Sheet */
+    @media print {
+      .topbar, .sidebar, .qa-toolbar, .qa-pager, .master-toggle, .reveal-btn {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+      }
+      .quiz-mode .answer-panel .answer-content {
+        display: flex !important;
+      }
+      .card, .qa-card, .risk-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Bỏ qua điều hướng, tới nội dung chính</a>
+
+  <!-- STICKY EDUCATIONAL TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn btn-outline mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở mục lục khóa ôn tập" aria-expanded="false" aria-controls="courseSidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">NFTix Defense Hub</div>
+        <div class="brand-sub">Cẩm nang Bảo vệ Đồ án Blockchain • 3 Giai đoạn</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="progress-pill" aria-live="polite">
+        <span id="progressText">0 / 9 mục đã thuộc</span>
+        <div class="progress-mini-bar" aria-hidden="true">
+          <div class="progress-mini-fill" id="progressBar"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline" id="quizModeBtn" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span class="btn-label-desktop" id="quizModeLabel">Chế độ Thi thử</span>
+      </button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span class="btn-label-desktop">In PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT COURSE SIDEBAR -->
+    <aside class="sidebar" id="courseSidebar" aria-label="Mục lục ôn tập">
+      <div class="sidebar-section-label">Lộ trình 3 Giai đoạn</div>
+      <ul class="nav-list">
+        <li>
+          <a href="#overview" class="nav-link active">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span>Bức tranh 2 Lớp</span>
+            </span>
+            <span class="nav-badge">30s</span>
+          </a>
+        </li>
+        <li>
+          <a href="#stage-1" class="nav-link">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span>Giai đoạn 1: Luồng Dữ liệu</span>
+            </span>
+            <span class="nav-badge">5 lõi</span>
+          </a>
+        </li>
+        <li>
+          <a href="#diagram-hub" class="nav-link">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="18" r="3"></circle><line x1="8.5" y1="7.5" x2="15.5" y2="16.5"></line><line x1="15.5" y1="7.5" x2="8.5" y2="16.5"></line></svg>
+              <span>Sơ đồ &amp; Mô phỏng Flow</span>
+            </span>
+            <span class="nav-badge">Live</span>
+          </a>
+        </li>
+        <li>
+          <a href="#stage-2" class="nav-link">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span>Giai đoạn 2: Phản biện chéo</span>
+            </span>
+            <span class="nav-badge" id="navQCount">0/6</span>
+          </a>
+        </li>
+        <li>
+          <a href="#stage-3" class="nav-link">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>Giai đoạn 3: Điểm mù</span>
+            </span>
+            <span class="nav-badge" id="navRCount">0/3</span>
+          </a>
+        </li>
+        <li>
+          <a href="#fundamentals" class="nav-link">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              <span>8 Câu Lý thuyết Nền tảng</span>
+            </span>
+            <span class="nav-badge">8 câu</span>
+          </a>
+        </li>
+        <li>
+          <a href="#glossary" class="nav-link">
+            <span class="nav-link-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <span>Từ điển Thuật ngữ</span>
+            </span>
+            <span class="nav-badge">10 từ</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-label" style="margin-top: 12px;">Nhảy nhanh 6 Câu hỏi</div>
+      <ul class="nav-list">
+        <li><a href="#q1" class="nav-link"><span>Q1. Factory Pattern</span><span class="nav-badge">4/10</span></a></li>
+        <li><a href="#q2" class="nav-link"><span>Q2. buyTicket &amp; CEI</span><span class="nav-badge">8.5</span></a></li>
+        <li><a href="#q3" class="nav-link"><span>Q3. useTicket &amp; Stage</span><span class="nav-badge">5.5</span></a></li>
+        <li><a href="#q4" class="nav-link"><span>Q4. QR TTL &amp; Clock</span><span class="nav-badge">5/10</span></a></li>
+        <li><a href="#q5" class="nav-link"><span>Q5. Transfer &amp; Bypass</span><span class="nav-badge">7/10</span></a></li>
+        <li><a href="#q6" class="nav-link"><span>Q6. RPC Scalability</span><span class="nav-badge">6/10</span></a></li>
+      </ul>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Mẹo ôn 10 phút trước giờ G
+        </div>
+        <p>Bật <strong>Chế độ Thi thử</strong> trên thanh công cụ để ẩn hết đáp án, tự nhẩm trả lời từng câu rồi mới mở kiểm tra lại!</p>
+        <button type="button" class="btn btn-outline reset-btn" id="resetProgressBtn">Đặt lại tiến độ ôn tập</button>
+      </div>
+    </aside>
+
+    <!-- MAIN LEARNING CONTENT -->
+    <main class="main-content" id="main-content">
+
+      <!-- HERO -->
+      <section class="hero" aria-label="Tổng quan buổi ôn tập">
+        <div class="hero-eyebrow">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+          BẢO VỆ ĐỒ ÁN BLOCKCHAIN • NFTIX (ERC-721 HYBRID TICKETING)
+        </div>
+        <h1>Hiểu sâu kiến trúc NFTix — Tự tin "đỡ đòn" trước Hội đồng</h1>
+        <p class="hero-desc">
+          Toàn bộ kiến thức đã mổ xẻ qua 3 giai đoạn: từ sơ đồ 2 lớp tối giản, 6 câu hỏi phản biện xoáy thẳng vào từng dòng code thực tế, đến 3 điểm mù lớn nhất kèm kịch bản trả lời khéo léo.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-value">2 Lớp</div>
+            <div class="stat-label">On-chain + Off-chain QR</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">5 Lõi</div>
+            <div class="stat-label">Hàm cốt lõi cần thuộc</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">6 Câu</div>
+            <div class="stat-label">Phản biện sâu (TB 6.0 → 10)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">3 Khiên</div>
+            <div class="stat-label">Điểm mù &amp; hướng mở rộng</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENTAL MODEL (30-SECOND OVERVIEW) -->
+      <section class="section-block" id="overview">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill teal">Khởi động • Nhớ trong 30 giây</div>
+            <h2 class="section-title">Bức tranh tối giản: Hệ thống chỉ có đúng 2 lớp</h2>
+            <p class="section-subtitle">Khi thầy cô hỏi "Tóm tắt hệ thống của em trong 1 phút", chỉ cần vẽ đúng 2 khối này trong đầu là trả lời mạch lạc ngay.</p>
+          </div>
+        </div>
+
+        <div class="layers-grid">
+          <article class="layer-card onchain">
+            <div class="layer-header">
+              <div class="layer-title-wrap">
+                <div class="icon-box indigo" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </div>
+                <div>
+                  <h3>Lớp 1: On-chain — "Sổ cái &amp; Két sắt"</h3>
+                </div>
+              </div>
+              <span class="file-tag">contracts/Event.sol</span>
+            </div>
+            <p style="margin:0; font-size:0.9rem; color:var(--text-secondary);">Mỗi sự kiện là một Smart Contract riêng giữ tiền ETH bán vé và ghi nhớ bất biến đúng <strong>3 sự thật</strong>:</p>
+            <ul class="truth-list">
+              <li><span class="truth-bullet">1</span><span>Sự kiện đang ở giai đoạn nào: <code>stage</code> (<code>Prep</code> → <code>Active</code> → <code>CheckinOpen</code> → <code>Closed</code>).</span></li>
+              <li><span class="truth-bullet">2</span><span>Vé <code>#tokenId</code> hiện đang thuộc ví nào: <code>ownerOf(id)</code> của chuẩn ERC-721.</span></li>
+              <li><span class="truth-bullet">3</span><span>Vé đã qua cổng hay chưa: <code>isUsed[id]</code> (<code>false</code> hoặc <code>true</code> vĩnh viễn).</span></li>
+            </ul>
+          </article>
+
+          <article class="layer-card offchain">
+            <div class="layer-header">
+              <div class="layer-title-wrap">
+                <div class="icon-box teal" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v3"></path><path d="M14 20h6"></path></svg>
+                </div>
+                <div>
+                  <h3>Lớp 2: Off-chain — "Thẻ chính chủ 30 giây"</h3>
+                </div>
+              </div>
+              <span class="file-tag">utils/ticketQr.js</span>
+            </div>
+            <p style="margin:0; font-size:0.9rem; color:var(--text-secondary);">Chạy hoàn toàn trên trình duyệt, <strong>không tốn phí gas</strong>, chống vé giả và chống chụp màn hình QR:</p>
+            <ul class="truth-list">
+              <li><span class="truth-bullet">1</span><span>Chủ vé dùng MetaMask ký chuỗi <code>contractAddress:tokenId:timestamp</code> bằng chữ ký số ECDSA.</span></li>
+              <li><span class="truth-bullet">2</span><span>Mã QR chỉ có hiệu lực <strong>30 giây</strong> (<code>QR_TTL_MS = 30000</code>).</span></li>
+              <li><span class="truth-bullet">3</span><span>Cổng soát vé khôi phục địa chỉ người ký (<code>verifyMessage</code>), so khớp với <code>ownerOf</code> trên blockchain rồi mới chốt <code>useTicket()</code>.</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- STAGE 1: DATA FLOW MAP -->
+      <section class="section-block" id="stage-1">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill indigo">Giai đoạn 1 • Bản đồ luồng dữ liệu</div>
+            <h2 class="section-title">Đường đi của một tấm vé qua 4 chặng &amp; 5 hàm cốt lõi</h2>
+            <p class="section-subtitle">Bấm vào từng chặng bên dưới để xem chính xác Input → Hàm xử lý → Output biến đổi như thế nào.</p>
+          </div>
+        </div>
+
+        <div class="pipeline-wrap">
+          <div class="pipeline-tabs" role="tablist" aria-label="4 chặng vòng đời vé NFTix">
+            <button type="button" class="pipe-step-btn active" role="tab" aria-selected="true" data-step="0">
+              <span class="pipe-step-num">Chặng 01 • On-chain</span>
+              <span class="pipe-step-name">Tạo sự kiện (Factory)</span>
+            </button>
+            <button type="button" class="pipe-step-btn" role="tab" aria-selected="false" data-step="1">
+              <span class="pipe-step-num">Chặng 02 • On-chain</span>
+              <span class="pipe-step-name">Mua vé &amp; Đúc NFT</span>
+            </button>
+            <button type="button" class="pipe-step-btn" role="tab" aria-selected="false" data-step="2">
+              <span class="pipe-step-num">Chặng 03 • Off-chain</span>
+              <span class="pipe-step-name">Ký tạo mã QR 30 giây</span>
+            </button>
+            <button type="button" class="pipe-step-btn" role="tab" aria-selected="false" data-step="3">
+              <span class="pipe-step-num">Chặng 04 • Hybrid</span>
+              <span class="pipe-step-name">Soát vé &amp; Chốt isUsed</span>
+            </button>
+          </div>
+
+          <div class="pipe-detail" id="pipeDetail" role="tabpanel" aria-live="polite">
+            <!-- Populated by JS with Step 0 default -->
+          </div>
+        </div>
+
+        <div class="core-grid">
+          <div class="core-card">
+            <div class="core-card-head">
+              <span class="core-fn">EventCreator.createEvent()</span>
+              <span class="file-tag">Event.sol:24-42</span>
+            </div>
+            <p>Triển khai <strong>Factory Pattern</strong>: mỗi sự kiện được sinh ra thành một Smart Contract <code>Event</code> độc lập về địa chỉ và két tiền.</p>
+          </div>
+          <div class="core-card">
+            <div class="core-card-head">
+              <span class="core-fn">Event (ERC-721 State Machine)</span>
+              <span class="file-tag">Event.sol:55-198</span>
+            </div>
+            <p>Quản lý 4 giai đoạn (<code>Stages</code>), đúc vé <code>buyTicket()</code>, chốt check-in không burn <code>useTicket()</code>, phân quyền <code>setStaff()</code> và rút quỹ <code>withdrawRevenue()</code>.</p>
+          </div>
+          <div class="core-card">
+            <div class="core-card-head">
+              <span class="core-fn">createTicketQr / verifyTicketQr</span>
+              <span class="file-tag">ticketQr.js:42-86</span>
+            </div>
+            <p>Linh hồn Hybrid: ký off-chain không tốn gas kèm TTL 30s, khôi phục <code>signerAddress</code> đối chiếu trực tiếp <code>ownerOf</code> / <code>isUsed</code> / <code>stage</code> / <code>staff</code>.</p>
+          </div>
+          <div class="core-card">
+            <div class="core-card-head">
+              <span class="core-fn">EntryGate.checkIn()</span>
+              <span class="file-tag">EntryGate.js:85-149</span>
+            </div>
+            <p>Cầu nối cổng soát vé: chỉ khi vượt qua kiểm tra chữ ký &amp; độ tươi của QR mới gửi giao dịch <code>useTicket(tokenId)</code> lên blockchain.</p>
+          </div>
+          <div class="core-card">
+            <div class="core-card-head">
+              <span class="core-fn">Dapp.getEventsData()</span>
+              <span class="file-tag">Dapp.js:96-208</span>
+            </div>
+            <p>Tầng đọc dữ liệu serverless: hỏi danh sách địa chỉ từ Factory rồi gọi RPC đọc trạng thái từng sự kiện và từng vé (điểm cần biết khi nói về tối ưu mở rộng).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE REPO ARCHITECTURE DIAGRAM & LIVE FLOW SIMULATOR -->
+      <section class="section-block" id="diagram-hub">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill indigo">Trực quan hóa Kiến trúc • Interactive Flow Lab</div>
+            <h2 class="section-title">Sơ đồ kiến trúc Repo &amp; Mô phỏng từng bước chạy</h2>
+            <p class="section-subtitle">Chọn 1 luồng (hoặc kịch bản tấn công/edge case) rồi bấm <strong>Tự chạy mô phỏng</strong> hoặc click trực tiếp vào bất kỳ ô nào trên sơ đồ để soi code.</p>
+          </div>
+          <a href="https://gitdiagram.com/hueiboi/nft_ticketing" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="min-height:40px; font-size:0.82rem;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <span>Mở trên GitDiagram</span>
+          </a>
+        </div>
+
+        <div class="diagram-shell">
+          <div class="diagram-controls">
+            <div class="flow-pills" role="tablist" aria-label="Chọn luồng dữ liệu để mô phỏng">
+              <button type="button" class="flow-pill active" data-flow="all">Toàn cảnh Repo</button>
+              <button type="button" class="flow-pill" data-flow="create">1. Tạo Event</button>
+              <button type="button" class="flow-pill" data-flow="buy">2. Mua vé NFT</button>
+              <button type="button" class="flow-pill" data-flow="qr">3. Ký QR 30s</button>
+              <button type="button" class="flow-pill" data-flow="checkin">4. Soát vé chuẩn</button>
+              <button type="button" class="flow-pill attack-pill" data-flow="attack_transfer">Test: Bán vé rồi quét QR cũ</button>
+              <button type="button" class="flow-pill attack-pill" data-flow="attack_clock">Test: Lệch đồng hồ +2s</button>
+              <button type="button" class="flow-pill warn-pill" data-flow="attack_bypass">Test: Staff gọi thẳng Contract</button>
+            </div>
+          </div>
+
+          <div class="diagram-canvas-wrap">
+            <svg class="arch-svg" viewBox="0 0 960 470" role="img" aria-label="Sơ đồ kiến trúc tương tác hệ thống NFTix">
+              <defs>
+                <marker id="arrowDefault" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+                </marker>
+                <marker id="arrowPrimary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5" />
+                </marker>
+                <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488" />
+                </marker>
+                <marker id="arrowDanger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+                </marker>
+                <marker id="arrowWarn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+                </marker>
+              </defs>
+
+              <!-- 3 Architectural Swimlanes -->
+              <rect x="16" y="16" width="190" height="438" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
+              <text x="111" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#64748B" letter-spacing="0.06em">1. TÁC NHÂN &amp; VÍ</text>
+
+              <rect x="226" y="16" width="388" height="438" rx="14" fill="#F4FBF9" stroke="#CCFBF1" stroke-width="1.2" />
+              <text x="420" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#0F766E" letter-spacing="0.06em">2. FRONTEND REACT &amp; OFF-CHAIN HYBRID</text>
+
+              <rect x="634" y="16" width="310" height="438" rx="14" fill="#F5F6FF" stroke="#C7D2FE" stroke-width="1.2" />
+              <text x="789" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#4338CA" letter-spacing="0.06em">3. BLOCKCHAIN EVM (HARDHAT :8545)</text>
+
+              <!-- EDGES -->
+              <g id="svgEdges">
+                <path id="edge-org-create" class="svg-edge" d="M 190 97 L 242 97" marker-end="url(#arrowDefault)" />
+                <path id="edge-create-factory" class="svg-edge" d="M 325 130 L 325 158 L 626 158 L 626 112 L 652 112" marker-end="url(#arrowDefault)" />
+                <path id="edge-factory-event" class="svg-edge" d="M 789 140 L 789 204" marker-end="url(#arrowDefault)" />
+                <path id="edge-dapp-factory" class="svg-edge" d="M 596 92 L 652 92" marker-end="url(#arrowDefault)" />
+                <path id="edge-dapp-event" class="svg-edge" d="M 596 114 L 619 114 L 619 224 L 652 224" marker-end="url(#arrowDefault)" />
+                <path id="edge-buyer-buy" class="svg-edge" d="M 190 227 L 242 227" marker-end="url(#arrowDefault)" />
+                <path id="edge-buy-event" class="svg-edge" d="M 325 260 L 325 292 L 625 292 L 625 266 L 652 266" marker-end="url(#arrowDefault)" />
+                <path id="edge-buy-qrutil" class="svg-edge" d="M 406 227 L 432 227" marker-end="url(#arrowDefault)" />
+                <path id="edge-qrutil-payload" class="svg-edge" d="M 515 260 L 515 322" marker-end="url(#arrowDefault)" />
+                <path id="edge-staff-gate" class="svg-edge" d="M 190 357 L 242 357" marker-end="url(#arrowDefault)" />
+                <path id="edge-payload-gate" class="svg-edge" d="M 434 357 L 408 357" marker-end="url(#arrowDefault)" />
+                <path id="edge-gate-qrutil" class="svg-edge" d="M 355 324 L 468 262" marker-end="url(#arrowDefault)" />
+                <path id="edge-qrutil-event" class="svg-edge" d="M 596 227 L 652 246" marker-end="url(#arrowDefault)" />
+                <path id="edge-gate-event" class="svg-edge" d="M 325 390 L 325 422 L 625 422 L 625 296 L 652 296" marker-end="url(#arrowDefault)" />
+                <path id="edge-deploy-factory" class="svg-edge" stroke-dasharray="4 4" d="M 789 366 L 789 326" marker-end="url(#arrowDefault)" />
+                <path id="edge-staff-bypass" class="svg-edge" style="opacity:0.08" d="M 111 390 L 111 444 L 640 444 L 640 314 L 652 314" marker-end="url(#arrowWarn)" />
+              </g>
+
+              <!-- NODES -->
+              <g id="svgNodes">
+                <!-- Lane 1: Actors -->
+                <g class="svg-node" id="node-organizer" data-node="organizer" tabindex="0" role="button" aria-label="Ban tổ chức">
+                  <rect class="node-box" x="32" y="64" width="158" height="66" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6" />
+                  <text x="111" y="92" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E1B4B">Ban tổ chức</text>
+                  <text x="111" y="111" text-anchor="middle" font-size="10.5" fill="#64748B" font-family="JetBrains Mono, monospace">Owner • MetaMask</text>
+                </g>
+
+                <g class="svg-node" id="node-buyer" data-node="buyer" tabindex="0" role="button" aria-label="Người mua và Chủ vé">
+                  <rect class="node-box" x="32" y="194" width="158" height="66" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6" />
+                  <text x="111" y="222" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E1B4B">Người mua / Chủ vé</text>
+                  <text x="111" y="241" text-anchor="middle" font-size="10.5" fill="#64748B" font-family="JetBrains Mono, monospace">Buyer • ECDSA Sign</text>
+                </g>
+
+                <g class="svg-node" id="node-staff" data-node="staff" tabindex="0" role="button" aria-label="Nhân viên soát vé">
+                  <rect class="node-box" x="32" y="324" width="158" height="66" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6" />
+                  <text x="111" y="352" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E1B4B">Nhân viên cổng</text>
+                  <text x="111" y="371" text-anchor="middle" font-size="10.5" fill="#64748B" font-family="JetBrains Mono, monospace">Staff • Gate Wallet</text>
+                </g>
+
+                <!-- Lane 2: Frontend & Off-chain -->
+                <g class="svg-node" id="node-create-ui" data-node="create-ui" tabindex="0" role="button" aria-label="CreateEvent và MyEvents">
+                  <rect class="node-box" x="244" y="64" width="162" height="66" rx="11" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.6" />
+                  <text x="325" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1B4B">CreateEvent / MyEvents</text>
+                  <text x="325" y="111" text-anchor="middle" font-size="10" fill="#0F766E" font-family="JetBrains Mono, monospace">Stage • Staff • Rút ETH</text>
+                </g>
+
+                <g class="svg-node" id="node-dapp" data-node="dapp" tabindex="0" role="button" aria-label="Dapp.js tầng đọc RPC">
+                  <rect class="node-box" x="434" y="64" width="162" height="66" rx="11" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.6" />
+                  <text x="515" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1B4B">Dapp.js (RPC Reader)</text>
+                  <text x="515" y="111" text-anchor="middle" font-size="10" fill="#0F766E" font-family="JetBrains Mono, monospace">getEventsData • State</text>
+                </g>
+
+                <g class="svg-node" id="node-buy-ui" data-node="buy-ui" tabindex="0" role="button" aria-label="BuyTickets và MyTickets">
+                  <rect class="node-box" x="244" y="194" width="162" height="66" rx="11" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.6" />
+                  <text x="325" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1B4B">MyTickets / QrModal</text>
+                  <text x="325" y="241" text-anchor="middle" font-size="10" fill="#0F766E" font-family="JetBrains Mono, monospace">buyTicket • Lấy QR</text>
+                </g>
+
+                <g class="svg-node" id="node-qr-util" data-node="qr-util" tabindex="0" role="button" aria-label="utils/ticketQr.js">
+                  <rect class="node-box" x="434" y="194" width="162" height="66" rx="11" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.8" />
+                  <text x="515" y="222" text-anchor="middle" font-size="12" font-weight="800" fill="#115E59">utils/ticketQr.js</text>
+                  <text x="515" y="241" text-anchor="middle" font-size="10" fill="#0F766E" font-family="JetBrains Mono, monospace">sign / verify • TTL 30s</text>
+                </g>
+
+                <g class="svg-node" id="node-gate-ui" data-node="gate-ui" tabindex="0" role="button" aria-label="EntryGate.js">
+                  <rect class="node-box" x="244" y="324" width="162" height="66" rx="11" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.6" />
+                  <text x="325" y="352" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1B4B">EntryGate.js</text>
+                  <text x="325" y="371" text-anchor="middle" font-size="10" fill="#0F766E" font-family="JetBrains Mono, monospace">QrScanner • checkIn()</text>
+                </g>
+
+                <g class="svg-node" id="node-qr-payload" data-node="qr-payload" tabindex="0" role="button" aria-label="Mã QR động Off-chain">
+                  <rect class="node-box" x="434" y="324" width="162" height="66" rx="11" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.6" />
+                  <text x="515" y="352" text-anchor="middle" font-size="12" font-weight="700" fill="#9A3412">Mã QR Động (JSON)</text>
+                  <text x="515" y="371" text-anchor="middle" font-size="10" fill="#C2410C" font-family="JetBrains Mono, monospace">addr:id:ts + sig (0 Gas)</text>
+                </g>
+
+                <!-- Lane 3: Blockchain On-chain -->
+                <g class="svg-node" id="node-factory" data-node="factory" tabindex="0" role="button" aria-label="EventCreator Factory Contract">
+                  <rect class="node-box" x="654" y="64" width="270" height="76" rx="12" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.8" />
+                  <text x="789" y="94" text-anchor="middle" font-size="13" font-weight="800" fill="#312E81">EventCreator (Factory)</text>
+                  <text x="789" y="114" text-anchor="middle" font-size="10.5" fill="#4F46E5" font-family="JetBrains Mono, monospace">createEvent() → new Event()</text>
+                  <text x="789" y="130" text-anchor="middle" font-size="10" fill="#64748B" font-family="JetBrains Mono, monospace">Event.sol:9-51 • events[]</text>
+                </g>
+
+                <g class="svg-node" id="node-event" data-node="event" tabindex="0" role="button" aria-label="Event ERC-721 Contract">
+                  <rect class="node-box" x="654" y="206" width="270" height="118" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2" />
+                  <text x="789" y="234" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E1B4B">Event #1..N (ERC-721)</text>
+                  <text x="789" y="254" text-anchor="middle" font-size="10.5" fill="#3730A3" font-family="JetBrains Mono, monospace">buyTicket() • useTicket() • withdraw()</text>
+                  <text x="789" y="274" text-anchor="middle" font-size="10" fill="#475569" font-family="JetBrains Mono, monospace">stage | ownerOf | isUsed | staff</text>
+                  <rect x="684" y="286" width="210" height="24" rx="6" fill="#FFFFFF" stroke="#C7D2FE" />
+                  <text x="789" y="302" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5" font-family="JetBrains Mono, monospace">Két ETH riêng: address(this).balance</text>
+                </g>
+
+                <g class="svg-node" id="node-deploy" data-node="deploy" tabindex="0" role="button" aria-label="Deploy script và Artifacts">
+                  <rect class="node-box" x="654" y="366" width="270" height="68" rx="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 3" />
+                  <text x="789" y="394" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">scripts/deploy.js &amp; ABI</text>
+                  <text x="789" y="413" text-anchor="middle" font-size="10" fill="#64748B" font-family="JetBrains Mono, monospace">contract-address.json • Event.json</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Step-by-step Playback Controls -->
+          <div class="sim-bar">
+            <div class="sim-btns">
+              <button type="button" class="btn btn-outline" id="simPrevBtn" disabled>◀ Lùi</button>
+              <button type="button" class="btn btn-primary" id="simPlayBtn">▶ Tự chạy mô phỏng</button>
+              <button type="button" class="btn btn-outline" id="simNextBtn">Bước tiếp ▶</button>
+            </div>
+            <div class="sim-caption" id="simCaption">
+              <strong>Toàn cảnh Repo:</strong> Bấm vào bất kỳ ô nào trên sơ đồ để soi code, hoặc chọn 1 luồng phía trên để chạy mô phỏng từng bước!
+            </div>
+          </div>
+
+          <!-- Live On-chain / Gate State Strip -->
+          <div class="sim-state-strip" aria-live="polite">
+            <div class="sim-state-box">
+              <div class="sim-state-label">Event Stage</div>
+              <div class="sim-state-val" id="simStage">Prep → Closed</div>
+            </div>
+            <div class="sim-state-box">
+              <div class="sim-state-label">ownerOf(0)</div>
+              <div class="sim-state-val" id="simOwner">0xAlice (NFT #0)</div>
+            </div>
+            <div class="sim-state-box">
+              <div class="sim-state-label">isUsed[0]</div>
+              <div class="sim-state-val" id="simUsed">false</div>
+            </div>
+            <div class="sim-state-box">
+              <div class="sim-state-label">Trạng thái Cổng / Gas</div>
+              <div class="sim-state-val" id="simResult">Sẵn sàng mô phỏng</div>
+            </div>
+          </div>
+
+          <!-- Node Inspector -->
+          <div class="node-inspector" id="nodeInspector" aria-live="polite">
+            <div>
+              <div class="inspector-col-title">Thành phần đang chọn</div>
+              <p id="inspTitle"><strong>Event #1..N (ERC-721)</strong> — <code>contracts/Event.sol:55-198</code></p>
+            </div>
+            <div>
+              <div class="inspector-col-title">Nhiệm vụ &amp; Luồng dữ liệu</div>
+              <p id="inspRole">Sổ cái &amp; két sắt riêng của mỗi sự kiện: quản lý 4 stage, đúc vé <code>_safeMint</code>, giữ ETH, đánh dấu <code>isUsed</code> không burn NFT.</p>
+            </div>
+            <div>
+              <div class="inspector-col-title">Điểm hội đồng hay hỏi</div>
+              <p id="inspTip">Mẫu CEI chống Reentrancy ở <code>buyTicket</code>, rủi ro bán lại vé đã dùng, và việc <code>useTicket</code> không xác thực chữ ký on-chain.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: 6 CROSS-EXAMINATION QUESTIONS -->
+      <section class="section-block" id="stage-2">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill orange">Giai đoạn 2 • Phản biện chéo (6 Câu)</div>
+            <h2 class="section-title">Bộ 6 câu hỏi xoáy sâu từ Hội đồng &amp; Đáp án chuẩn</h2>
+            <p class="section-subtitle">Mỗi câu đều gắn đúng <code>file:line</code>, trích đoạn code thật, đáp án chuẩn dễ nhớ và bẫy thực tế cần tránh.</p>
+          </div>
+        </div>
+
+        <div class="qa-toolbar">
+          <div class="score-chips" role="navigation" aria-label="Nhảy nhanh giữa 6 câu hỏi">
+            <span style="font-size:0.82rem; font-weight:700; color:var(--text); margin-right:4px;">Nhảy câu:</span>
+            <button type="button" class="score-chip jump-chip low active-q" data-jump="q1">Q1 • 4/10</button>
+            <button type="button" class="score-chip jump-chip high" data-jump="q2">Q2 • 8.5</button>
+            <button type="button" class="score-chip jump-chip mid" data-jump="q3">Q3 • 5.5</button>
+            <button type="button" class="score-chip jump-chip low" data-jump="q4">Q4 • 5/10</button>
+            <button type="button" class="score-chip jump-chip high" data-jump="q5">Q5 • 7/10</button>
+            <button type="button" class="score-chip jump-chip mid" data-jump="q6">Q6 • 6/10</button>
+          </div>
+          <button type="button" class="btn btn-outline" id="focusModeBtn" aria-pressed="false" style="min-height:38px; padding:0 12px; font-size:0.82rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="8" y1="20" x2="16" y2="20"></line></svg>
+            <span id="focusModeLabel">Chế độ Từng câu</span>
+          </button>
+        </div>
+
+        <div class="qa-list" id="qaList">
+
+          <!-- Q1 -->
+          <article class="qa-card" id="q1" data-item-id="q1">
+            <div class="qa-header">
+              <div>
+                <div class="qa-meta">
+                  <span class="q-num">Câu 1/6</span>
+                  <span class="file-tag">contracts/Event.sol:9-42</span>
+                  <span class="score-chip low">Lần đầu: 4/10</span>
+                </div>
+                <h3 class="qa-title">Kiến trúc Factory Pattern vs. 1 Smart Contract duy nhất</h3>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="q1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="qa-body">
+              <div class="question-box">
+                <strong>Hội đồng hỏi:</strong> Tại sao mỗi sự kiện lại deploy hẳn một Smart Contract <code>Event</code> riêng qua <code>EventCreator</code> (Factory Pattern) thay vì gộp chung vào 1 contract duy nhất (dùng <code>struct</code> + <code>mapping</code> hoặc ERC-1155)? Ưu và nhược điểm là gì?
+              </div>
+              <pre class="code-block"><code><span class="code-kw">function</span> createEvent(uint256 _numTickets, uint256 _price, string memory _eventName, string memory _eventSymbol)
+    external returns (address newEvent) {
+    <span class="code-hl">Event e = new Event(msg.sender, _numTickets, _price, _eventName, _eventSymbol);</span>
+    events.push(e);
+    emit CreateEvent(msg.sender, address(e));
+    return address(e);
+}</code></pre>
+              <div class="answer-panel">
+                <button type="button" class="btn btn-outline reveal-btn">Hiện đáp án chuẩn</button>
+                <div class="answer-content">
+                  <div class="answer-grid">
+                    <div class="answer-point">
+                      <h4>1. Cô lập tài chính &amp; rủi ro</h4>
+                      <p>Mỗi sự kiện có địa chỉ ví contract và <code>address(this).balance</code> riêng. Rút doanh thu (<code>withdrawRevenue</code>) hay phân quyền <code>staff</code> không bao giờ lẫn chéo sang quỹ của sự kiện khác.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>2. Chuẩn Collection ERC-721</h4>
+                      <p>Mỗi sự kiện tự động thành một bộ sưu tập NFT riêng biệt (có <code>name</code>, <code>symbol</code>, <code>tokenId</code> từ <code>0</code>) — hiển thị sạch đẹp trên MetaMask và các sàn như OpenSea.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>3. Nhược điểm (Đánh đổi)</h4>
+                      <p><strong>Tốn Gas cao khi tạo sự kiện</strong> vì mỗi lần gọi <code>createEvent()</code> là phải deploy lại toàn bộ bytecode của <code>Event</code> lên blockchain.</p>
+                    </div>
+                  </div>
+                  <div class="trap-callout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span><strong>Bẫy cần tránh:</strong> Đừng chỉ trả lời "vì mỗi sự kiện có yêu cầu riêng" — thầy cô sẽ vặn ngay rằng dùng <code>struct</code> trong 1 contract vẫn lưu thông số riêng được! Phải nhấn mạnh <strong>cô lập quỹ tiền</strong> và <strong>Collection ERC-721 riêng</strong>.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Q2 -->
+          <article class="qa-card" id="q2" data-item-id="q2">
+            <div class="qa-header">
+              <div>
+                <div class="qa-meta">
+                  <span class="q-num">Câu 2/6</span>
+                  <span class="file-tag">contracts/Event.sol:133-146</span>
+                  <span class="score-chip high">Lần đầu: 8.5/10</span>
+                </div>
+                <h3 class="qa-title">Bảo mật mua vé: Checks-Effects-Interactions, <code>_safeMint</code> &amp; Điều kiện giá</h3>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="q2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="qa-body">
+              <div class="question-box">
+                <strong>Hội đồng hỏi:</strong> (1) Tại sao phải tăng <code>totalMinted++</code>, giảm <code>numTicketsLeft--</code> <em>trước</em> khi gọi <code>_safeMint</code>, và <code>_safeMint</code> khác gì <code>_mint</code>? (2) Nếu khách gửi dư ETH hoặc BTC đặt <code>price = 0</code> thì sao?
+              </div>
+              <pre class="code-block"><code><span class="code-kw">function</span> buyTicket() external payable requiredStage(Stages.Active) {
+    require(numTicketsLeft &gt; 0, "Sold out");
+    <span class="code-hl">require(msg.value == price, "Incorrect payment amount");</span>
+    uint256 ticketID = totalMinted;
+    <span class="code-hl">totalMinted++; numTicketsLeft--;</span> <span class="code-comment">// Effects trước Interactions!</span>
+    <span class="code-hl">_safeMint(msg.sender, ticketID);</span>
+    emit CreateTicket(address(this), msg.sender, ticketID);
+}</code></pre>
+              <div class="answer-panel">
+                <button type="button" class="btn btn-outline reveal-btn">Hiện đáp án chuẩn</button>
+                <div class="answer-content">
+                  <div class="answer-grid">
+                    <div class="answer-point">
+                      <h4>1. Chống Reentrancy (Mẫu CEI)</h4>
+                      <p>Tuân thủ <strong>Checks → Effects → Interactions</strong>. Cập nhật sổ sách trước khi gọi <code>_safeMint</code> để chặn contract tấn công lợi dụng callback gọi ngược lại <code>buyTicket()</code> nhiều lần trước khi số vé kịp trừ.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>2. <code>_safeMint</code> vs. <code>_mint</code></h4>
+                      <p>Nếu người nhận là Smart Contract, <code>_safeMint</code> gọi hook <code>onERC721Received()</code> để xác nhận contract đó biết nhận NFT; nếu không sẽ <strong>revert</strong> để tránh kẹt chết NFT vĩnh viễn.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>3. Gửi dư ETH &amp; Vé <code>price = 0</code></h4>
+                      <p>Gửi dư/thiếu ETH bị <strong>revert</strong> ngay (khỏi cần viết logic hoàn tiền thừa dễ sinh lỗi). Với <code>price = 0</code>, constructor chỉ đòi <code>_numTickets &gt; 0</code> nên vẫn mint vé miễn phí bình thường (khách chỉ trả gas).</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Q3 -->
+          <article class="qa-card" id="q3" data-item-id="q3">
+            <div class="qa-header">
+              <div>
+                <div class="qa-meta">
+                  <span class="q-num">Câu 3/6</span>
+                  <span class="file-tag">contracts/Event.sol:153-174</span>
+                  <span class="score-chip mid">Lần đầu: 5.5/10</span>
+                </div>
+                <h3 class="qa-title">Check-in không đốt NFT (<code>isUsed</code>) &amp; Đảo chiều <code>setStage()</code></h3>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="q3">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="qa-body">
+              <div class="question-box">
+                <strong>Hội đồng hỏi:</strong> (1) Tại sao <code>useTicket()</code> chỉ gán <code>isUsed[ticketID] = true</code> thay vì <code>_burn(ticketID)</code>, và nó kéo theo rủi ro gì với ERC-721? (2) <code>setStage()</code> không khóa chiều chuyển trạng thái thì có lợi và hại gì?
+              </div>
+              <pre class="code-block"><code><span class="code-kw">function</span> useTicket(uint256 ticketID) external onlyOwnerOrStaff requiredStage(Stages.CheckinOpen) {
+    require(_exists(ticketID), "Ticket does not exist");
+    require(!isUsed[ticketID], "Ticket already used");
+    <span class="code-hl">isUsed[ticketID] = true;</span> <span class="code-comment">// Không _burn(ticketID)</span>
+    emit TicketUsed(address(this), ticketID, ownerOf(ticketID), block.timestamp);
+}
+<span class="code-kw">function</span> setStage(Stages _stage) external onlyOwner {
+    <span class="code-hl">stage = _stage;</span> <span class="code-comment">// Cho phép nhảy hoặc quay ngược bất kỳ stage nào</span>
+    emit StageChanged(_stage);
+}</code></pre>
+              <div class="answer-panel">
+                <button type="button" class="btn btn-outline reveal-btn">Hiện đáp án chuẩn</button>
+                <div class="answer-content">
+                  <div class="answer-grid">
+                    <div class="answer-point">
+                      <h4>1. Giữ NFT làm POAP kỷ niệm</h4>
+                      <p>Vé trở thành vật phẩm kỷ niệm / bằng chứng tham dự (<strong>POAP</strong>) lưu mãi trong ví, dễ tra cứu lịch sử (<code>ownerOf</code> không bị lỗi) và làm điều kiện airdrop ưu đãi về sau.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>2. Rủi ro bán lại vé đã dùng</h4>
+                      <p>Vì không override <code>_beforeTokenTransfer</code>, kẻ xấu có thể <strong>bán lại NFT đã check-in</strong> trên thị trường thứ cấp cho người mua không để ý kiểm tra <code>isUsed</code>. (Cách chặn: biến vé đã dùng thành <em>Soulbound</em>).</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>3. Hai mặt của <code>setStage()</code> tự do</h4>
+                      <p><strong>Lợi:</strong> Linh hoạt sửa lỗi bấm nhầm hoặc quay lại <code>Active</code> bán thêm vé tại cổng (vì <code>Active</code> và <code>CheckinOpen</code> tách rời). <strong>Hại:</strong> Quyền lực tập trung quá lớn vào <code>owner</code> (có thể <code>Closed</code> đột ngột hoặc đóng băng sự kiện).</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Q4 -->
+          <article class="qa-card" id="q4" data-item-id="q4">
+            <div class="qa-header">
+              <div>
+                <div class="qa-meta">
+                  <span class="q-num">Câu 4/6</span>
+                  <span class="file-tag">frontend/src/utils/ticketQr.js:3-20</span>
+                  <span class="score-chip low">Lần đầu: 5/10</span>
+                </div>
+                <h3 class="qa-title">Thông điệp ký QR (3 thành phần) &amp; Bẫy lệch đồng hồ 2 giây</h3>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="q4">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="qa-body">
+              <div class="question-box">
+                <strong>Hội đồng hỏi:</strong> (1) Bỏ <code>contractAddress</code> hoặc bỏ <code>timestamp</code> khỏi chuỗi ký sẽ gây lỗ hổng gì? (2) Đồng hồ điện thoại khách chạy nhanh hơn máy nhân viên 2 giây thì quét QR có qua không?
+              </div>
+              <pre class="code-block"><code><span class="code-kw">export const</span> QR_TTL_MS = 30000;
+<span class="code-kw">export function</span> ticketQrMessage({ contractAddress, tokenId, timestamp }) {
+  <span class="code-hl">return `${contractAddress}:${tokenId}:${timestamp}`;</span>
+}
+<span class="code-kw">export function</span> assertQrFresh(payload, now = Date.now()) {
+  <span class="code-hl">if (payload.timestamp &gt; now) {</span>
+    throw new Error("Mã QR có thời gian trong tương lai. Hãy kiểm tra đồng hồ hai thiết bị.");
+  }
+  if (now - payload.timestamp &gt;= QR_TTL_MS) throw new Error("Mã QR đã hết hạn...");
+}</code></pre>
+              <div class="answer-panel">
+                <button type="button" class="btn btn-outline reveal-btn">Hiện đáp án chuẩn</button>
+                <div class="answer-content">
+                  <div class="answer-grid">
+                    <div class="answer-point">
+                      <h4>1. Bắt buộc có <code>contractAddress</code></h4>
+                      <p>Mỗi sự kiện là 1 contract riêng nên đều có <code>tokenId = 0, 1, 2...</code> trùng nhau! Thiếu <code>contractAddress</code> sẽ dính <strong>Cross-contract Replay Attack</strong> (lấy QR vé #0 sự kiện rẻ mang quét sang vé #0 sự kiện VIP cùng chủ ví).</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>2. Bắt buộc có <code>timestamp</code></h4>
+                      <p>Tạo mã QR động hết hạn sau 30 giây, chống <strong>Replay Attack</strong> bằng cách chụp ảnh màn hình mã QR rồi đem đi dùng lại về sau.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>3. Lệch múi giờ vs. Lệch đồng hồ 2s</h4>
+                      <p>Lệch <strong>múi giờ</strong> không sao vì <code>Date.now()</code> là Unix timestamp (UTC). Nhưng lệch đồng hồ <strong>nhanh hơn 2 giây</strong> sẽ bị <strong>từ chối ngay lập tức</strong> ở dòng <code>14</code> vì code không có dung sai (clock skew tolerance).</p>
+                    </div>
+                  </div>
+                  <div class="trap-callout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span><strong>Bẫy nhớ đời:</strong> <code>tokenId</code> KHÔNG duy nhất toàn hệ thống (vì dùng Factory Pattern), và <code>payload.timestamp &gt; now</code> đang chặn cứng ở 0ms dung sai!</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Q5 -->
+          <article class="qa-card" id="q5" data-item-id="q5">
+            <div class="qa-header">
+              <div>
+                <div class="qa-meta">
+                  <span class="q-num">Câu 5/6</span>
+                  <span class="file-tag">ticketQr.js:61-86 &amp; Event.sol:153-163</span>
+                  <span class="score-chip high">Lần đầu: 7/10</span>
+                </div>
+                <h3 class="qa-title">Chuyển nhượng vé ngay sau khi tạo QR &amp; Nhân viên vượt rào Frontend</h3>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="q5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="qa-body">
+              <div class="question-box">
+                <strong>Hội đồng hỏi:</strong> (A) Alice ký QR xong lập tức chuyển NFT vé #0 cho Bob rồi mang QR đó đi quét trong 10 giây — có lọt không? (B) Nhân viên <code>staff</code> dùng script gọi thẳng <code>useTicket(0)</code> không qua web và không có QR thì giao dịch có thành công không?
+              </div>
+              <pre class="code-block"><code><span class="code-comment">// ticketQr.js:68-78 (Xác thực Off-chain trước khi gửi tx)</span>
+signerAddress = ethers.utils.verifyMessage(ticketQrMessage(payload), payload.signature);
+const [owner, used, stage, organizer, isStaff] = await Promise.all([
+  contract.ownerOf(payload.tokenId), contract.isUsed(payload.tokenId), ...
+]);
+<span class="code-hl">if (signerAddress.toLowerCase() !== owner.toLowerCase()) throw new Error("Chữ ký QR không khớp...");</span></code></pre>
+              <div class="answer-panel">
+                <button type="button" class="btn btn-outline reveal-btn">Hiện đáp án chuẩn</button>
+                <div class="answer-content">
+                  <div class="answer-grid">
+                    <div class="answer-point">
+                      <h4>Tình huống A: CHẶN ĐỨNG tại dòng 76</h4>
+                      <p>Payload QR không tự cập nhật — <code>verifyMessage</code> rút ra <code>signerAddress = Alice</code>, còn <code>Promise.all</code> hỏi blockchain <code>ownerOf(0)</code> trả về <code>Bob</code>. Vì <code>Alice !== Bob</code> → từ chối ngay, chống trò bán vé xong chạy đi check-in hớt tay trên.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>Tình huống B: VẪN THÀNH CÔNG on-chain!</h4>
+                      <p>Hàm <code>useTicket(uint256 ticketID)</code> không kiểm tra chữ ký của chủ vé trên Smart Contract. Staff gọi thẳng vẫn lật <code>isUsed[0] = true</code> khiến chủ vé thật bị từ chối oan khi tới cổng.</p>
+                    </div>
+                  </div>
+                  <div class="trap-callout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <span><strong>Chốt điểm ăn tiền:</strong> Kiểm tra chữ ký off-chain giúp tiết kiệm Gas nhưng đi kèm <strong>giả định tin cậy Staff trung thực</strong>. Muốn chống cả Staff gian lận thì phải đưa <code>signature</code> vào <code>useTicket()</code> để contract tự chạy <code>ECDSA.recover</code>.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Q6 -->
+          <article class="qa-card" id="q6" data-item-id="q6">
+            <div class="qa-header">
+              <div>
+                <div class="qa-meta">
+                  <span class="q-num">Câu 6/6</span>
+                  <span class="file-tag">frontend/src/components/Dapp.js:110-166</span>
+                  <span class="score-chip mid">Lần đầu: 6/10</span>
+                </div>
+                <h3 class="qa-title">Tầng đọc dữ liệu Serverless &amp; Nút thắt hiệu năng JSON-RPC</h3>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="q6">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="qa-body">
+              <div class="question-box">
+                <strong>Hội đồng hỏi:</strong> (1) Với 10 sự kiện × 2.000 vé trên mạng thật, hàm <code>getEventsData()</code> sẽ gặp chuyện gì? (2) Đã gọi <code>balanceOf(addr)</code> rồi tại sao vẫn phải chạy vòng <code>for</code> hỏi từng <code>ownerOf(j)</code>? Làm sao tối ưu?
+              </div>
+              <pre class="code-block"><code>const balanceBN = await thisEvent.balanceOf(addr);
+myTicketsNum = balanceBN.toNumber();
+<span class="code-hl">for (let j = 0; j &lt; totalMinted; j++) {</span> <span class="code-comment">// Quên check if (myTicketsNum &gt; 0)!</span>
+  const ticketOwner = <span class="code-hl">await thisEvent.ownerOf(j);</span> <span class="code-comment">// Chạy tuần tự từng RPC!</span>
+  if (ticketOwner.toLowerCase() === currentUser) { ... }
+}</code></pre>
+              <div class="answer-panel">
+                <button type="button" class="btn btn-outline reveal-btn">Hiện đáp án chuẩn</button>
+                <div class="answer-content">
+                  <div class="answer-grid">
+                    <div class="answer-point">
+                      <h4>1. Bão JSON-RPC &amp; Rate-limit</h4>
+                      <p>1 người mở web sẽ bắn <strong>&gt;20.000 request RPC tuần tự</strong> (kể cả khi ví có 0 vé!). Trên mạng thật trang sẽ treo hàng chục phút và bị RPC node chặn lỗi <code>429 Too Many Requests</code>.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>2. Giới hạn chuẩn ERC-721 gốc</h4>
+                      <p><code>balanceOf(addr)</code> chỉ trả về <strong>số lượng</strong> (vd: 2 vé), chuẩn ERC-721 cơ bản không có hàm trả về danh sách ID vé của một ví nên buộc phải quét ngược qua <code>ownerOf(j)</code>.</p>
+                    </div>
+                    <div class="answer-point">
+                      <h4>3. Ba hướng tối ưu thực tế</h4>
+                      <p><strong>(1) Ngắn hạn:</strong> Skip nếu <code>balanceOf == 0</code> + dùng <strong>Multicall</strong>. <strong>(2) Contract:</strong> Kế thừa <code>ERC721Enumerable</code>. <strong>(3) Production:</strong> Dùng <strong>Indexer (The Graph)</strong> đọc từ event logs.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="qa-pager" aria-label="Điều hướng câu trước và câu tiếp theo">
+          <button type="button" class="btn btn-outline" id="prevQuestionBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <span>Câu trước</span>
+          </button>
+          <span class="qa-pager-status" id="qaPagerStatus">Đang ở Câu 1 / 6</span>
+          <button type="button" class="btn btn-primary" id="nextQuestionBtn">
+            <span>Câu tiếp theo</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 3: 3 BLIND SPOTS & DEFENSE SHIELDS -->
+      <section class="section-block" id="stage-3">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill danger">Giai đoạn 3 • Kiểm tra điểm mù &amp; Rủi ro</div>
+            <h2 class="section-title">3 Điểm yếu lớn nhất &amp; Kịch bản "Đỡ đòn" trước Hội đồng</h2>
+            <p class="section-subtitle">Giảng viên đánh giá cực cao sinh viên dám chỉ đúng giới hạn của đồ án và đưa ra lộ trình nâng cấp bài bản.</p>
+          </div>
+        </div>
+
+        <div class="risk-list">
+
+          <!-- Risk 1 -->
+          <article class="risk-card" id="r1" data-item-id="r1">
+            <div class="risk-header">
+              <div class="risk-header-left">
+                <div class="icon-box danger" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </div>
+                <div>
+                  <h3>Điểm mù 1: Xác thực Off-chain hoàn toàn &amp; Lệch đồng hồ thiết bị</h3>
+                  <span class="file-tag">Event.sol:153-163 • ticketQr.js:10-20</span>
+                </div>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="r1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="risk-body">
+              <div class="risk-col weakness">
+                <div class="risk-col-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                  Giả định ngầm / Lỗ hổng
+                </div>
+                <ul>
+                  <li><code>useTicket(ticketID)</code> không xác thực chữ ký chủ vé on-chain → Staff gian lận có thể bỏ qua web, tự gọi contract đánh dấu vé bất kỳ là đã dùng.</li>
+                  <li><code>assertQrFresh()</code> dùng <code>Date.now()</code> cục bộ với <strong>0 giây dung sai</strong> → điện thoại khách nhanh hơn máy cổng 1–2s là từ chối vé thật.</li>
+                </ul>
+              </div>
+              <div class="risk-col defense">
+                <div class="risk-col-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                  Cách "Đỡ đòn" &amp; Hướng khắc phục
+                </div>
+                <blockquote class="script-quote">
+                  "Thưa thầy/cô, đây là đánh đổi có chủ đích của mô hình Minimal Hybrid nhằm giảm phí gas và giữ Smart Contract gọn trong phạm vi đồ án, dựa trên giả định Staff/BTC trung thực."
+                </blockquote>
+                <div class="upgrade-chips">
+                  <span class="upgrade-chip">Dung sai đồng hồ ±5s / NTP</span>
+                  <span class="upgrade-chip">EIP-712 + ECDSA.recover on-chain</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Risk 2 -->
+          <article class="risk-card" id="r2" data-item-id="r2">
+            <div class="risk-header">
+              <div class="risk-header-left">
+                <div class="icon-box danger" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <div>
+                  <h3>Điểm mù 2: Tập trung quyền lực BTC &amp; Lừa bán vé đã dùng</h3>
+                  <span class="file-tag">Event.sol:171-197 • ERC721 transfer</span>
+                </div>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="r2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="risk-body">
+              <div class="risk-col weakness">
+                <div class="risk-col-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                  Giả định ngầm / Lỗ hổng
+                </div>
+                <ul>
+                  <li><code>withdrawRevenue()</code> cho rút sạch ETH ở mọi <code>stage</code>, <code>setStage()</code> cho nhảy tùy ý → nguy cơ BTC ôm tiền chạy (<em>rug pull</em>), chưa có cơ chế hoàn tiền nếu hủy sự kiện.</li>
+                  <li>Không chặn chuyển nhượng khi <code>isUsed == true</code> → kẻ xấu quẹt xong vẫn bán lại NFT cho người mua thiếu cảnh giác; chưa giới hạn vé/ví chống phe vé.</li>
+                </ul>
+              </div>
+              <div class="risk-col defense">
+                <div class="risk-col-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                  Cách "Đỡ đòn" &amp; Hướng khắc phục
+                </div>
+                <blockquote class="script-quote">
+                  "Đồ án hiện tập trung giải quyết bài toán cốt lõi là chống vé giả, chống dùng lại vé và lưu giữ kỷ niệm POAP. Để thương mại hóa, em sẽ bổ sung 3 lớp bảo vệ người mua sau..."
+                </blockquote>
+                <div class="upgrade-chips">
+                  <span class="upgrade-chip">Escrow / Timelock rút tiền</span>
+                  <span class="upgrade-chip">Stage chuyển 1 chiều + Refund</span>
+                  <span class="upgrade-chip">Soulbound (_beforeTokenTransfer)</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Risk 3 -->
+          <article class="risk-card" id="r3" data-item-id="r3">
+            <div class="risk-header">
+              <div class="risk-header-left">
+                <div class="icon-box danger" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                </div>
+                <div>
+                  <h3>Điểm mù 3: Nghẽn mở rộng RPC &amp; Chi phí Gas mạng thật</h3>
+                  <span class="file-tag">Dapp.js:110-166, 248-250 • Event.sol:24-42</span>
+                </div>
+              </div>
+              <button type="button" class="master-toggle" aria-pressed="false" data-toggle-id="r3">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Đã thuộc</span>
+              </button>
+            </div>
+            <div class="risk-body">
+              <div class="risk-col weakness">
+                <div class="risk-col-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                  Giả định ngầm / Lỗ hổng
+                </div>
+                <ul>
+                  <li>Vòng lặp <code>O(số sự kiện × totalMinted)</code> gọi RPC rời rạc + polling <code>getBalance</code> mỗi 1 giây → nhanh chóng bị nghẽn và rate-limit khi nhiều người dùng.</li>
+                  <li>Deploy nguyên contract <code>Event</code> tốn gas lớn trên Ethereum L1; mỗi lượt check-in tốn 1 tx on-chain (~12s/block trên L1 dễ ùn tắc cổng).</li>
+                </ul>
+              </div>
+              <div class="risk-col defense">
+                <div class="risk-col-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                  Cách "Đỡ đòn" &amp; Hướng khắc phục
+                </div>
+                <blockquote class="script-quote">
+                  "Hệ thống đang chạy serverless trên Hardhat Local để chứng minh tính phi tập trung của lõi Smart Contract. Khi đưa ra thực tế, em đã thiết kế sẵn các event logs để cắm thẳng hạ tầng Layer 2 và Indexer."
+                </blockquote>
+                <div class="upgrade-chips">
+                  <span class="upgrade-chip">Layer 2 (Polygon / Base / Arbitrum)</span>
+                  <span class="upgrade-chip">EIP-1167 Minimal Proxy (Clones)</span>
+                  <span class="upgrade-chip">The Graph / Event Indexer</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 8 FUNDAMENTAL BLOCKCHAIN QUESTIONS -->
+      <section class="section-block" id="fundamentals">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill indigo">Ôn nền tảng • Chống "đứng hình" câu lý thuyết</div>
+            <h2 class="section-title">8 Câu Lý thuyết Blockchain "Tủ" gắn thẳng vào NFTix</h2>
+            <p class="section-subtitle">Công thức trả lời 2 câu: nói ngắn gọn đúng bản chất học thuật, rồi kéo ngay về chính dự án NFTix để chứng minh hiểu thật.</p>
+          </div>
+        </div>
+
+        <div class="fund-grid">
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">01</span><span>Tại sao bán vé cần Blockchain, dùng SQL không được à?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> Blockchain đảm bảo tính <em>bất biến</em> và <em>minh bạch</em> — không ai âm thầm sửa dữ liệu hay phát hành vé khống.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> Tổng số vé <code>numTickets</code> khóa cứng khi deploy; bất kỳ ai cũng tự đối chiếu vé thật/giả qua <code>ownerOf</code> &amp; <code>isUsed</code> không cần tin vào server trung gian.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">02</span><span>Smart Contract (Hợp đồng thông minh) là gì?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> Chương trình chạy trên máy ảo EVM, tự thực thi đúng điều kiện lập trình sẵn và không thể sửa code sau khi triển khai.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> <code>Event.sol</code> tự động đúc vé ngay khi nhận đúng <code>msg.value == price</code> ở giai đoạn <code>Active</code> mà không cần con người duyệt tay.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">03</span><span>NFT (ERC-721) khác gì Token thường (ERC-20)?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> ERC-20 (<em>Fungible</em>) giống tiền mặt đổi ngang được; ERC-721 (<em>Non-Fungible</em>) là duy nhất vì mỗi token có <code>tokenId</code> riêng.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> Mỗi tấm vé là 1 NFT định danh <code>#ticketID</code> gắn với trạng thái <code>isUsed[ticketID]</code> độc lập.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">04</span><span>Gas là gì? Tại sao có hàm tốn Gas, có hàm miễn phí?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> Gas đo chi phí tính toán/lưu trữ trên EVM để trả cho validator và chống spam vòng lặp vô hạn.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> Ghi state (<code>createEvent</code>, <code>buyTicket</code>, <code>useTicket</code>) tốn Gas; đọc <code>view</code> (<code>getEvents</code>, <code>balanceOf</code>, <code>ownerOf</code>) miễn phí 0 Gas.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">05</span><span>Chữ ký số ECDSA &amp; Private / Public Key hoạt động ra sao?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> Dùng Private Key bí mật để ký; mọi người dùng Public Key (địa chỉ ví) để xác minh đúng chủ ví đã ký mà không lộ khóa bí mật.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> <code>ticketQr.js</code> ký off-chain (0 Gas) bằng <code>signMessage</code>, phía cổng gọi <code>verifyMessage</code> rút ra địa chỉ chủ vé so với <code>ownerOf</code>.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">06</span><span>On-chain vs. Off-chain &amp; Vì sao gọi là Hybrid?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> On-chain an toàn nhưng tốn phí/chậm; Off-chain nhanh/miễn phí nhưng phụ thuộc niềm tin vào bên chạy nó.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> Mua vé &amp; đánh dấu <code>isUsed</code> chạy On-chain; sinh và kiểm tra mã QR động 30 giây chạy Off-chain để tiết kiệm gas.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">07</span><span>Event Log (<code>emit</code>) trong Solidity dùng để làm gì?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> Ghi nhật ký sự kiện lên blockchain rẻ hơn nhiều so với lưu biến <code>storage</code>, cho phép Frontend/Indexer lắng nghe.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> Hợp đồng phát <code>CreateEvent</code>, <code>CreateTicket</code>, <code>TicketUsed</code> và <code>Transfer</code> để đọc mã vé và làm nền gắn The Graph sau này.</p>
+          </article>
+
+          <article class="fund-card">
+            <h3 class="fund-q"><span class="fund-num">08</span><span>Hardhat Local khác gì Testnet và Mainnet?</span></h3>
+            <p class="fund-core"><strong>Bản chất:</strong> Hardhat giả lập EVM cục bộ trên máy dev (ETH ảo, ra block tức thì); Testnet (Sepolia) chạy công khai không mất tiền thật; Mainnet dùng tiền thật.</p>
+            <p class="fund-nftix"><strong>Trong NFTix:</strong> Demo chạy Hardhat Local tại <code>127.0.0.1:8545</code> (Chain ID <code>31337</code>); triển khai thật nên đưa lên Layer 2 (Polygon/Base).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- QUICK GLOSSARY -->
+      <section class="section-block" id="glossary">
+        <div class="section-header">
+          <div>
+            <div class="stage-pill teal">Phụ lục • Nói cho "uy tín"</div>
+            <h2 class="section-title">Từ điển 10 thuật ngữ Blockchain cần nhớ gọn</h2>
+            <p class="section-subtitle">Giải thích bằng tiếng Việt đời thường để dùng đúng lúc, không bị khớp khi giảng viên hỏi bằng tiếng Anh.</p>
+          </div>
+        </div>
+
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <div class="glossary-term">Factory Pattern</div>
+            <p class="glossary-def">Mô hình "nhà máy" — 1 contract mẹ (<code>EventCreator</code>) đẻ ra nhiều contract con (<code>Event</code>) độc lập hoàn toàn về địa chỉ và két tiền.</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Checks-Effects-Interactions</div>
+            <p class="glossary-def">Quy tắc vàng Solidity: Kiểm tra điều kiện → Cập nhật biến sổ sách → Cuối cùng mới gọi ra ngoài (tránh bị tấn công tái nhập).</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Reentrancy Attack</div>
+            <p class="glossary-def">Tấn công tái nhập: contract kẻ xấu lợi dụng lúc hàm đang gọi ra ngoài mà chưa kịp cập nhật số dư/số vé để gọi ngược lại nhiều lần.</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">_safeMint &amp; onERC721Received</div>
+            <p class="glossary-def">Đúc NFT có bước "hỏi lại" nếu ví nhận là Smart Contract, đảm bảo contract đó biết xử lý NFT để không bị kẹt chết vĩnh viễn.</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">POAP &amp; Soulbound</div>
+            <p class="glossary-def">POAP là NFT kỷ niệm chứng minh đã tham dự; Soulbound là NFT bị khóa chuyển nhượng (gắn chết vào ví sau khi đã dùng).</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Cross-contract Replay</div>
+            <p class="glossary-def">Lấy chữ ký hợp lệ của vé #0 ở sự kiện A đem sang quét ở sự kiện B (khắc phục bằng cách ký kèm <code>contractAddress</code>).</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Clock Skew Tolerance</div>
+            <p class="glossary-def">Khoảng dung sai lệch đồng hồ (vd ±5 giây) giữa máy tạo QR và máy quét QR để tránh báo lỗi oan khi đồng hồ 2 máy lệch nhẹ.</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">ECDSA / verifyMessage</div>
+            <p class="glossary-def">Thuật toán chữ ký số Ethereum: từ thông điệp gốc + chữ ký 65 byte có thể khôi phục chính xác địa chỉ ví đã ký mà không lộ Private Key.</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">JSON-RPC Rate Limit</div>
+            <p class="glossary-def">Giới hạn số lệnh hỏi node blockchain mỗi giây; bắn vòng lặp hàng chục nghìn lệnh <code>ownerOf</code> liên tiếp sẽ bị chặn (lỗi 429).</p>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Indexer (The Graph) / EIP-1167</div>
+            <p class="glossary-def">Indexer lắng nghe event log để đọc dữ liệu siêu nhanh thay vì quét vòng lặp; EIP-1167 tạo bản sao contract siêu nhẹ giảm ~90% gas.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        NFTix Defense Hub • Tổng hợp 3 giai đoạn ôn tập từ codebase <code>nft-ticketing</code> • Chúc bạn bảo vệ đồ án đạt điểm tối đa!
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Interactive 4-Step Pipeline Data (Stage 1)
+      const PIPELINE_STEPS = [
+        {
+          input: "Ban tổ chức điền form (Tên, Symbol, Số lượng vé, Giá ETH → wei) và ký giao dịch qua MetaMask.",
+          core: "EventCreator.createEvent() tại contracts/Event.sol:24-42 gọi từ khóa new Event(...) để triển khai Smart Contract độc lập.",
+          output: "1 hợp đồng Event ERC-721 mới ở trạng thái Prep, địa chỉ được lưu vào mảng events[] và phát log CreateEvent."
+        },
+        {
+          input: "Khách hàng chọn sự kiện đang ở stage Active và gửi giao dịch kèm đúng lượng ETH (msg.value == price).",
+          core: "Event.buyTicket() tại contracts/Event.sol:133-146 cập nhật totalMinted++ / numTicketsLeft-- (theo mẫu CEI) trước khi gọi _safeMint().",
+          output: "1 NFT ERC-721 có ticketID thuộc về ví người mua; tiền ETH được giữ an toàn trong số dư của contract Event."
+        },
+        {
+          input: "Chủ vé mở vé chưa dùng (isUsed == false), bấm Lấy mã QR và ký thông điệp off-chain (không tốn phí gas).",
+          core: "createTicketQr() tại frontend/src/utils/ticketQr.js:42-59 ghép chuỗi contractAddress:tokenId:timestamp rồi ký ECDSA bằng signMessage().",
+          output: "Chuỗi JSON { contractAddress, tokenId, timestamp, signature } hiển thị thành mã QR động có hiệu lực 30 giây (QR_TTL_MS)."
+        },
+        {
+          input: "Nhân viên (owner/staff) quét mã QR tại cổng khi sự kiện ở giai đoạn CheckinOpen.",
+          core: "verifyTicketQr() (ticketQr.js:61-86) kiểm tra chữ ký & đối chiếu ownerOf/isUsed/stage/staff on-chain → EntryGate.checkIn() gọi Event.useTicket().",
+          output: "isUsed[tokenId] chuyển thành true vĩnh viễn kèm log TicketUsed (NFT vẫn ở lại ví làm kỷ niệm). BTC có thể gọi withdrawRevenue() rút ETH."
+        }
+      ];
+
+      const pipeDetail = document.getElementById("pipeDetail");
+      const pipeButtons = document.querySelectorAll(".pipe-step-btn");
+
+      function renderPipeStep(idx) {
+        const step = PIPELINE_STEPS[idx];
+        pipeDetail.innerHTML = `
+          <div class="pipe-col">
+            <div class="pipe-col-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg>
+              Đầu vào (Input)
+            </div>
+            <p>${step.input}</p>
+          </div>
+          <div class="pipe-col">
+            <div class="pipe-col-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.4" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+              Hàm cốt lõi (Core Logic)
+            </div>
+            <p>${step.core}</p>
+          </div>
+          <div class="pipe-col">
+            <div class="pipe-col-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Biến đổi &amp; Đầu ra (Output)
+            </div>
+            <p>${step.output}</p>
+          </div>
+        `;
+      }
+
+      pipeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.step);
+          pipeButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderPipeStep(idx);
+        });
+      });
+
+      renderPipeStep(0);
+
+      // 2. Mastery Progress Tracker (localStorage)
+      const STORAGE_KEY = "nftix_defense_mastery_v1";
+      const ALL_IDS = ["q1", "q2", "q3", "q4", "q5", "q6", "r1", "r2", "r3"];
+      let mastered = new Set();
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) {
+          saved.filter((id) => ALL_IDS.includes(id)).forEach((id) => mastered.add(id));
+        }
+      } catch {}
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(mastered)));
+        } catch {}
+      }
+
+      function syncMasteryUI() {
+        ALL_IDS.forEach((id) => {
+          const isDone = mastered.has(id);
+          const card = document.querySelector(`[data-item-id="${id}"]`);
+          const btn = document.querySelector(`[data-toggle-id="${id}"]`);
+          if (card) card.classList.toggle("mastered", isDone);
+          if (btn) {
+            btn.setAttribute("aria-pressed", String(isDone));
+            btn.querySelector("span").textContent = isDone ? "Đã thuộc ✓" : "Đã thuộc";
+          }
+        });
+
+        const total = ALL_IDS.length;
+        const done = mastered.size;
+        const qDone = ["q1", "q2", "q3", "q4", "q5", "q6"].filter((id) => mastered.has(id)).length;
+        const rDone = ["r1", "r2", "r3"].filter((id) => mastered.has(id)).length;
+
+        document.getElementById("progressText").textContent = `${done} / ${total} mục đã thuộc`;
+        document.getElementById("progressBar").style.width = `${Math.round((done / total) * 100)}%`;
+        document.getElementById("navQCount").textContent = `${qDone}/6`;
+        document.getElementById("navRCount").textContent = `${rDone}/3`;
+      }
+
+      document.querySelectorAll(".master-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.toggleId;
+          if (mastered.has(id)) mastered.delete(id);
+          else mastered.add(id);
+          saveProgress();
+          syncMasteryUI();
+        });
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        mastered.clear();
+        saveProgress();
+        syncMasteryUI();
+      });
+
+      syncMasteryUI();
+
+      // 3. Quiz / Flashcard Self-Test Mode
+      const quizModeBtn = document.getElementById("quizModeBtn");
+      const quizModeLabel = document.getElementById("quizModeLabel");
+      const qaList = document.getElementById("qaList");
+      let quizMode = false;
+
+      quizModeBtn.addEventListener("click", () => {
+        quizMode = !quizMode;
+        qaList.classList.toggle("quiz-mode", quizMode);
+        quizModeBtn.classList.toggle("btn-active-quiz", quizMode);
+        quizModeBtn.setAttribute("aria-pressed", String(quizMode));
+        quizModeLabel.textContent = quizMode ? "Đang ẩn đáp án (Tắt)" : "Chế độ Thi thử";
+
+        if (quizMode) {
+          document.querySelectorAll(".answer-panel").forEach((p) => p.classList.remove("revealed"));
+        }
+      });
+
+      document.querySelectorAll(".reveal-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.closest(".answer-panel").classList.add("revealed");
+        });
+      });
+
+      // 4. Mobile Sidebar Toggle, Smooth Jump Navigation & Focus Question Mode
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const sidebar = document.getElementById("courseSidebar");
+      const Q_IDS = ["q1", "q2", "q3", "q4", "q5", "q6"];
+      const jumpChips = document.querySelectorAll(".jump-chip");
+      const focusModeBtn = document.getElementById("focusModeBtn");
+      const focusModeLabel = document.getElementById("focusModeLabel");
+      const prevQuestionBtn = document.getElementById("prevQuestionBtn");
+      const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+      const qaPagerStatus = document.getElementById("qaPagerStatus");
+      const allSidebarLinks = sidebar.querySelectorAll("a.nav-link");
+      let activeQuestionIdx = 0;
+      let focusSingleMode = false;
+
+      function getTopOffset() {
+        const header = document.querySelector(".topbar");
+        return (header ? header.offsetHeight : 68) + 22;
+      }
+
+      function setActiveQuestionUI(idx) {
+        activeQuestionIdx = Math.max(0, Math.min(Q_IDS.length - 1, idx));
+        const currentId = Q_IDS[activeQuestionIdx];
+
+        jumpChips.forEach((chip) => {
+          chip.classList.toggle("active-q", chip.dataset.jump === currentId);
+        });
+
+        Q_IDS.forEach((id, i) => {
+          const card = document.getElementById(id);
+          if (card) {
+            card.classList.toggle("hidden-by-focus", focusSingleMode && i !== activeQuestionIdx);
+          }
+        });
+
+        qaPagerStatus.textContent = `Đang ở Câu ${activeQuestionIdx + 1} / ${Q_IDS.length}`;
+        prevQuestionBtn.disabled = activeQuestionIdx === 0;
+        nextQuestionBtn.disabled = activeQuestionIdx === Q_IDS.length - 1;
+
+        // Highlight active question in sidebar too
+        allSidebarLinks.forEach((a) => {
+          const href = a.getAttribute("href");
+          if (href && Q_IDS.includes(href.slice(1))) {
+            const isMatch = href === `#${currentId}`;
+            a.classList.toggle("active", isMatch);
+            if (isMatch && window.innerWidth > 1024) {
+              a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            }
+          }
+        });
+      }
+
+      function scrollToTargetById(targetId, flashCard = false) {
+        const qIndex = Q_IDS.indexOf(targetId);
+        if (qIndex !== -1) {
+          setActiveQuestionUI(qIndex);
+        }
+
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+
+        // Compute offset including sticky QA toolbar when jumping to a question
+        const qaBar = document.querySelector(".qa-toolbar");
+        const extraToolbar = qIndex !== -1 && qaBar ? qaBar.offsetHeight + 14 : 0;
+        const y = targetEl.getBoundingClientRect().top + window.scrollY - getTopOffset() - extraToolbar;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+
+        if (flashCard && qIndex !== -1) {
+          targetEl.classList.remove("jump-highlight");
+          void targetEl.offsetWidth;
+          targetEl.classList.add("jump-highlight");
+          setTimeout(() => targetEl.classList.remove("jump-highlight"), 1200);
+        }
+      }
+
+      mobileMenuBtn.addEventListener("click", () => {
+        const isOpen = sidebar.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      allSidebarLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const href = link.getAttribute("href") || "";
+          if (href.startsWith("#")) {
+            e.preventDefault();
+            const targetId = href.slice(1);
+            if (window.innerWidth <= 1024) {
+              sidebar.classList.remove("open");
+              mobileMenuBtn.setAttribute("aria-expanded", "false");
+            }
+            scrollToTargetById(targetId, Q_IDS.includes(targetId));
+            if (history.replaceState) {
+              history.replaceState(null, "", href);
+            }
+          }
+        });
+      });
+
+      jumpChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          scrollToTargetById(chip.dataset.jump, true);
+        });
+      });
+
+      focusModeBtn.addEventListener("click", () => {
+        focusSingleMode = !focusSingleMode;
+        focusModeBtn.setAttribute("aria-pressed", String(focusSingleMode));
+        focusModeBtn.classList.toggle("btn-active-quiz", focusSingleMode);
+        focusModeLabel.textContent = focusSingleMode ? "Xem tất cả 6 câu" : "Chế độ Từng câu";
+        setActiveQuestionUI(activeQuestionIdx);
+        scrollToTargetById(Q_IDS[activeQuestionIdx], false);
+      });
+
+      prevQuestionBtn.addEventListener("click", () => {
+        if (activeQuestionIdx > 0) {
+          scrollToTargetById(Q_IDS[activeQuestionIdx - 1], true);
+        }
+      });
+
+      nextQuestionBtn.addEventListener("click", () => {
+        if (activeQuestionIdx < Q_IDS.length - 1) {
+          scrollToTargetById(Q_IDS[activeQuestionIdx + 1], true);
+        }
+      });
+
+      // Keyboard Left/Right navigation in Focus Mode
+      document.addEventListener("keydown", (e) => {
+        if (!focusSingleMode) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.key === "ArrowLeft" && activeQuestionIdx > 0) {
+          scrollToTargetById(Q_IDS[activeQuestionIdx - 1], true);
+        } else if (e.key === "ArrowRight" && activeQuestionIdx < Q_IDS.length - 1) {
+          scrollToTargetById(Q_IDS[activeQuestionIdx + 1], true);
+        }
+      });
+
+      setActiveQuestionUI(0);
+
+      // Scroll Spy for Main Sections & Individual Questions
+      const sections = document.querySelectorAll("main section[id]");
+      const sectionNavLinks = document.querySelectorAll(".sidebar > ul:first-of-type a.nav-link");
+      const questionCards = Q_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+
+      if ("IntersectionObserver" in window) {
+        const secObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.getAttribute("id");
+                sectionNavLinks.forEach((a) => {
+                  a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+                });
+              }
+            });
+          },
+          { rootMargin: "-20% 0px -65% 0px" }
+        );
+        sections.forEach((sec) => secObserver.observe(sec));
+
+        const qObserver = new IntersectionObserver(
+          (entries) => {
+            if (focusSingleMode) return;
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const idx = Q_IDS.indexOf(entry.target.id);
+                if (idx !== -1) setActiveQuestionUI(idx);
+              }
+            });
+          },
+          { rootMargin: "-30% 0px -55% 0px" }
+        );
+        questionCards.forEach((card) => qObserver.observe(card));
+      }
+
+      // 5. Interactive Architecture Diagram & Live Flow Simulator
+      const NODE_INFO = {
+        organizer: {
+          title: "Ban tổ chức (Organizer)",
+          file: "MetaMask Wallet (Owner)",
+          role: "Khởi tạo sự kiện mới, đổi giai đoạn (Prep → Active → CheckinOpen → Closed), cấp quyền nhân viên soát vé và rút doanh thu ETH.",
+          tip: "Hội đồng hay hỏi về rủi ro tập trung quyền lực (setStage tự do + withdrawRevenue bất kỳ lúc nào)."
+        },
+        buyer: {
+          title: "Người mua / Chủ vé (Buyer)",
+          file: "MetaMask Wallet (ECDSA Signer)",
+          role: "Trả ETH để mint vé NFT ERC-721; khi đến cổng dùng Private Key ký thông điệp động (0 Gas) để sinh mã QR 30 giây.",
+          tip: "Chữ ký off-chain không bao giờ làm lộ Private Key — cổng chỉ giải mã lấy địa chỉ ví công khai."
+        },
+        staff: {
+          title: "Nhân viên soát vé (Staff)",
+          file: "Authorized Gate Wallet",
+          role: "Được BTC cấp quyền qua setStaff(addr, true). Quét QR tại cổng để xác thực và gửi giao dịch useTicket(tokenId) lên blockchain.",
+          tip: "Trong Web3, Staff gian lận có thể bỏ qua web gọi thẳng useTicket(0) qua Etherscan/script vì chữ ký chỉ check off-chain!"
+        },
+        "create-ui": {
+          title: "CreateEvent.js & MyEvents.js",
+          file: "frontend/src/components/tabs/",
+          role: "Form tạo sự kiện (đổi ETH sang wei bằng parseEther) và bảng điều khiển của BTC (setStage, setStaff, withdrawRevenue).",
+          tip: "Chỉ ví trùng khớp eventItem.owner mới hiển thị sự kiện trong mục Sự kiện của tôi."
+        },
+        dapp: {
+          title: "Dapp.js — Tầng đọc RPC Serverless",
+          file: "frontend/src/components/Dapp.js:96-256",
+          role: "Không cần backend/database: đọc getEvents() từ Factory rồi truy vấn thông tin từng Event, balanceOf và ownerOf trực tiếp qua JSON-RPC.",
+          tip: "Nút thắt hiệu năng: quét tuần tự ownerOf(0..totalMinted-1) kể cả khi balanceOf == 0 + polling số dư mỗi 1 giây."
+        },
+        "buy-ui": {
+          title: "BuyTickets, MyTickets & TicketQrModal",
+          file: "frontend/src/components/tabs/MyTickets.js",
+          role: "Hiển thị danh sách vé sở hữu, xác nhận thanh toán buyTicket({ value: price }) và mở modal đếm ngược 30s hiển thị mã QR động.",
+          tip: "Sau khi mua xong, MyTickets đọc event CreateTicket trong transaction receipt để báo ngay Token #ID vừa đúc."
+        },
+        "qr-util": {
+          title: "utils/ticketQr.js — Linh hồn Hybrid",
+          file: "frontend/src/utils/ticketQr.js:3-86",
+          role: "Tạo chuỗi contractAddress:tokenId:timestamp, gọi signMessage (0 Gas), và phía cổng chạy verifyMessage + đối chiếu 5 điều kiện on-chain.",
+          tip: "Bắt buộc có contractAddress (chống Cross-contract Replay) và chú ý assertQrFresh đang có 0 giây dung sai lệch đồng hồ!"
+        },
+        "gate-ui": {
+          title: "EntryGate.js — Cổng soát vé",
+          file: "frontend/src/components/tabs/EntryGate.js:85-149",
+          role: "Quét QR bằng camera (QrScanner) hoặc dán chuỗi JSON; chỉ khi verifyTicketQr() và assertQrFresh() đạt mới gọi useTicket(tokenId).",
+          tip: "Hàm checkIn() kiểm tra lại assertQrFresh(payload) ngay trước khi gửi tx để tránh trường hợp QR vừa hết hạn lúc đang chờ RPC."
+        },
+        "qr-payload": {
+          title: "Mã QR Động (Off-chain JSON)",
+          file: "QR_TTL_MS = 30000 (30 giây)",
+          role: "Gói JSON gồm { contractAddress, tokenId, timestamp, signature (65 byte) }. Tạo miễn phí không tốn gas và tự vô hiệu sau 30 giây.",
+          tip: "Chống chụp màn hình (Replay Attack), nhưng payload là tĩnh — nếu chủ vé transfer vé cho người khác, verifyMessage sẽ phát hiện ngay."
+        },
+        factory: {
+          title: "EventCreator — Factory Contract",
+          file: "contracts/Event.sol:9-51",
+          role: "Mỗi khi gọi createEvent(), triển khai 1 hợp đồng Event độc lập bằng new Event(...), lưu vào mảng events[] và emit CreateEvent.",
+          tip: "Cô lập quỹ tiền & tạo Collection ERC-721 riêng cho từng sự kiện, đánh đổi là tốn Gas deploy lớn (tối ưu bằng EIP-1167 Clones)."
+        },
+        event: {
+          title: "Event #1..N — ERC-721 State Machine",
+          file: "contracts/Event.sol:55-198",
+          role: "Sổ cái & két sắt riêng: giữ 4 giai đoạn Stages, đúc vé _safeMint (theo mẫu CEI), giữ ETH bán vé và đánh dấu isUsed[id] = true không burn.",
+          tip: "Hỏi xoáy nhiều nhất: CEI chống Reentrancy, _safeMint vs _mint, giữ NFT làm POAP nhưng chưa chặn transfer vé đã dùng."
+        },
+        deploy: {
+          title: "scripts/deploy.js & Artifacts",
+          file: "scripts/deploy.js:23-57",
+          role: "Deploy EventCreator lên mạng Hardhat Local, tự động xuất địa chỉ (contract-address.json) và ABI (Event.json, EventCreator.json) sang frontend.",
+          tip: "Mỗi lần khởi động lại npx hardhat node cần chạy lại deploy.js để đồng bộ địa chỉ hợp đồng mới cho Frontend."
+        }
+      };
+
+      const FLOW_SCENARIOS = {
+        all: {
+          caption: "<strong>Toàn cảnh Repo:</strong> Bấm vào bất kỳ ô nào trên sơ đồ để soi code, hoặc chọn 1 luồng phía trên để chạy mô phỏng từng bước!",
+          state: { stage: "Prep → Closed", owner: "0xAlice (NFT #0)", used: "false", result: "Sẵn sàng mô phỏng", cls: "" },
+          nodes: Object.keys(NODE_INFO),
+          edges: [
+            "edge-org-create", "edge-create-factory", "edge-factory-event",
+            "edge-dapp-factory", "edge-dapp-event", "edge-buyer-buy",
+            "edge-buy-event", "edge-buy-qrutil", "edge-qrutil-payload",
+            "edge-staff-gate", "edge-payload-gate", "edge-gate-qrutil",
+            "edge-qrutil-event", "edge-gate-event", "edge-deploy-factory"
+          ],
+          steps: []
+        },
+        create: {
+          nodes: ["organizer", "create-ui", "factory", "event", "dapp"],
+          edges: ["edge-org-create", "edge-create-factory", "edge-factory-event", "edge-dapp-factory"],
+          steps: [
+            {
+              node: "organizer", edge: "edge-org-create",
+              caption: "<strong>Bước 1/4:</strong> Ban tổ chức nhập tên sự kiện, symbol, số lượng vé, giá ETH (đổi sang wei) và xác nhận MetaMask.",
+              state: { stage: "Chưa tạo", owner: "—", used: "—", result: "Đang ký giao dịch", cls: "" }
+            },
+            {
+              node: "create-ui", edge: "edge-create-factory",
+              caption: "<strong>Bước 2/4:</strong> CreateEvent.js gọi hàm <code>eventCreator.createEvent(...)</code> gửi transaction lên mạng EVM.",
+              state: { stage: "Đang deploy...", owner: "—", used: "—", result: "Tốn Gas (On-chain)", cls: "" }
+            },
+            {
+              node: "factory", edge: "edge-factory-event",
+              caption: "<strong>Bước 3/4:</strong> Factory <code>EventCreator</code> chạy <code>new Event(...)</code>, lưu địa chỉ vào mảng <code>events[]</code> và phát log <code>CreateEvent</code>.",
+              state: { stage: "Prep (0)", owner: "0 vé đã mint", used: "—", result: "Sinh Contract mới ✓", cls: "ok" }
+            },
+            {
+              node: "event", edge: "edge-dapp-factory",
+              caption: "<strong>Bước 4/4:</strong> Hợp đồng <code>Event</code> mới khởi tạo ở giai đoạn <code>Prep</code> với két ETH riêng; <code>Dapp.js</code> đọc lại danh sách hiển thị lên web.",
+              state: { stage: "Prep → Active", owner: "Sẵn sàng mở bán", used: "—", result: "Hoàn tất Factory ✓", cls: "ok" }
+            }
+          ]
+        },
+        buy: {
+          nodes: ["buyer", "buy-ui", "event", "dapp"],
+          edges: ["edge-buyer-buy", "edge-buy-event", "edge-dapp-event"],
+          steps: [
+            {
+              node: "buyer", edge: "edge-buyer-buy",
+              caption: "<strong>Bước 1/3:</strong> Khách hàng (Alice) chọn sự kiện đang ở stage <code>Active</code> và bấm Confirm thanh toán kèm đúng lượng ETH.",
+              state: { stage: "Active (1)", owner: "Chưa mint", used: "—", result: "Gửi msg.value == price", cls: "" }
+            },
+            {
+              node: "buy-ui", edge: "edge-buy-event",
+              caption: "<strong>Bước 2/3:</strong> <code>MyTickets.js</code> gọi <code>contract.buyTicket({ value: price })</code>. Smart Contract kiểm tra điều kiện và cập nhật sổ sách trước (mẫu CEI).",
+              state: { stage: "Active (1)", owner: "Đang _safeMint(#0)", used: "false", result: "Két +0.05 ETH", cls: "" }
+            },
+            {
+              node: "event", edge: "edge-dapp-event",
+              caption: "<strong>Bước 3/3:</strong> <code>_safeMint(Alice, 0)</code> hoàn tất, phát log <code>CreateTicket</code>; <code>Dapp.js</code> cập nhật NFT #0 vào ví Alice.",
+              state: { stage: "Active (1)", owner: "0xAlice (NFT #0)", used: "false", result: "Mint NFT thành công ✓", cls: "ok" }
+            }
+          ]
+        },
+        qr: {
+          nodes: ["buyer", "buy-ui", "qr-util", "qr-payload"],
+          edges: ["edge-buyer-buy", "edge-buy-qrutil", "edge-qrutil-payload"],
+          steps: [
+            {
+              node: "buyer", edge: "edge-buyer-buy",
+              caption: "<strong>Bước 1/3:</strong> Alice mở tab <strong>Vé của tôi</strong> và bấm <strong>Lấy mã QR</strong> cho vé <code>#0</code> chưa sử dụng.",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "false", result: "Bắt đầu ký Off-chain", cls: "" }
+            },
+            {
+              node: "qr-util", edge: "edge-buy-qrutil",
+              caption: "<strong>Bước 2/3:</strong> <code>createTicketQr()</code> kiểm tra <code>ownerOf</code> &amp; <code>!isUsed</code>, ghép chuỗi <code>contractAddress:0:timestamp</code> và nhờ MetaMask ký ECDSA (0 Gas).",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "false", result: "0 Gas • ECDSA Sign", cls: "ok" }
+            },
+            {
+              node: "qr-payload", edge: "edge-qrutil-payload",
+              caption: "<strong>Bước 3/3:</strong> Xuất ra JSON chứa chữ ký 65 byte và hiển thị thành mã QR động đếm ngược <strong>30 giây</strong> (<code>QR_TTL_MS = 30000</code>).",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "false", result: "QR hợp lệ 30s ✓", cls: "ok" }
+            }
+          ]
+        },
+        checkin: {
+          nodes: ["staff", "qr-payload", "gate-ui", "qr-util", "event"],
+          edges: ["edge-staff-gate", "edge-payload-gate", "edge-gate-qrutil", "edge-qrutil-event", "edge-gate-event"],
+          steps: [
+            {
+              node: "gate-ui", edge: "edge-payload-gate",
+              caption: "<strong>Bước 1/4:</strong> Nhân viên (Staff) dùng <code>EntryGate.js</code> quét mã QR động của Alice tại cổng soát vé.",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "false", result: "Đã nhận JSON QR", cls: "" }
+            },
+            {
+              node: "qr-util", edge: "edge-gate-qrutil",
+              caption: "<strong>Bước 2/4:</strong> <code>verifyTicketQr()</code> kiểm tra JSON, hạn 30s và chạy <code>verifyMessage</code> khôi phục ra <code>signerAddress = 0xAlice</code>.",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "false", result: "Khớp chữ ký ECDSA ✓", cls: "ok" }
+            },
+            {
+              node: "event", edge: "edge-qrutil-event",
+              caption: "<strong>Bước 3/4:</strong> Đối chiếu on-chain bằng <code>Promise.all</code>: <code>ownerOf(0) === 0xAlice</code>, <code>!isUsed</code>, <code>stage == 2</code>, ví quét là <code>owner/staff</code> → ĐẠT!",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "false", result: "Xác thực 5 điều kiện ✓", cls: "ok" }
+            },
+            {
+              node: "event", edge: "edge-gate-event",
+              caption: "<strong>Bước 4/4:</strong> <code>EntryGate</code> gọi <code>useTicket(0)</code> on-chain → <code>isUsed[0] = true</code> vĩnh viễn + phát log <code>TicketUsed</code> (giữ lại NFT làm POAP).",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (NFT #0)", used: "true (Đã dùng)", result: "Check-in thành công ✓", cls: "ok" }
+            }
+          ]
+        },
+        attack_transfer: {
+          nodes: ["buyer", "qr-payload", "gate-ui", "qr-util", "event"],
+          edges: ["edge-payload-gate", "edge-gate-qrutil", "edge-qrutil-event"],
+          steps: [
+            {
+              node: "qr-payload", edge: "edge-payload-gate",
+              caption: "<strong>Kịch bản gian lận (1/3):</strong> Alice ký tạo QR xong lập tức chuyển nhượng NFT <code>#0</code> cho Bob, rồi mang QR cũ (còn trong 30s) ra cổng quét.",
+              state: { stage: "CheckinOpen (2)", owner: "0xBob (Chủ mới!)", used: "false", result: "QR mang chữ ký 0xAlice", cls: "warn" }
+            },
+            {
+              node: "qr-util", edge: "edge-gate-qrutil",
+              caption: "<strong>Phân tích (2/3):</strong> <code>verifyMessage</code> giải mã ra <code>signerAddress = 0xAlice</code>, rồi hỏi trực tiếp blockchain <code>contract.ownerOf(0)</code> → trả về <code>0xBob</code>.",
+              state: { stage: "CheckinOpen (2)", owner: "0xBob !== 0xAlice", used: "false", result: "Đang đối chiếu...", cls: "warn" }
+            },
+            {
+              node: "qr-util", edge: "edge-qrutil-event", blocked: true,
+              caption: "<strong>CHẶN ĐỨNG tại ticketQr.js:76!</strong> Vì <code>signerAddress !== owner</code>, hệ thống từ chối ngay: <em>\"Chữ ký QR không khớp chủ sở hữu hiện tại của vé.\"</em>",
+              state: { stage: "CheckinOpen (2)", owner: "0xBob (An toàn)", used: "false", result: "BỊ CHẶN ✕ (An toàn)", cls: "bad" }
+            }
+          ]
+        },
+        attack_clock: {
+          nodes: ["buyer", "qr-payload", "gate-ui", "qr-util"],
+          edges: ["edge-payload-gate", "edge-gate-qrutil"],
+          steps: [
+            {
+              node: "qr-payload", edge: "edge-payload-gate",
+              caption: "<strong>Edge case thực tế (1/2):</strong> Đồng hồ điện thoại khách chạy nhanh hơn máy nhân viên <strong>+2 giây</strong>. Khách vừa tạo QR xong đưa quét ngay.",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (Vé thật)", used: "false", result: "ts = now + 2000ms", cls: "warn" }
+            },
+            {
+              node: "qr-util", edge: "edge-gate-qrutil", blocked: true,
+              caption: "<strong>BỊ TỪ CHỐI OAN tại ticketQr.js:14!</strong> <code>if (payload.timestamp &gt; now)</code> có 0ms dung sai → ném lỗi <em>\"Mã QR có thời gian trong tương lai\"</em>. (Hướng sửa: thêm dung sai ±5s).",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (Vé thật)", used: "false", result: "LỖI LỆCH ĐỒNG HỒ ✕", cls: "bad" }
+            }
+          ]
+        },
+        attack_bypass: {
+          nodes: ["staff", "event"],
+          edges: ["edge-staff-bypass"],
+          steps: [
+            {
+              node: "staff", edge: "edge-staff-bypass", warn: true,
+              caption: "<strong>Rủi ro tin cậy (1/2):</strong> Nhân viên <code>staff</code> gian lận KHÔNG mở web <code>EntryGate</code> mà vào thẳng Etherscan / chạy script gọi <code>useTicket(0)</code> không cần QR của Alice!",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice (Chưa tới)", used: "false", result: "Bỏ qua Frontend!", cls: "warn" }
+            },
+            {
+              node: "event", edge: "edge-staff-bypass", warn: true,
+              caption: "<strong>GIAO DỊCH VẪN THÀNH CÔNG!</strong> Vì <code>Event.sol:153</code> chỉ check <code>onlyOwnerOrStaff</code> mà không check chữ ký on-chain → <code>isUsed[0] = true</code> oan! (Khắc phục: <code>ECDSA.recover</code> EIP-712 trên contract).",
+              state: { stage: "CheckinOpen (2)", owner: "0xAlice", used: "true (Bị đánh dấu!)", result: "CẢNH BÁO BYPASS !", cls: "warn" }
+            }
+          ]
+        }
+      };
+
+      const flowPills = document.querySelectorAll(".flow-pill");
+      const allSvgNodes = document.querySelectorAll(".svg-node");
+      const allSvgEdges = document.querySelectorAll(".svg-edge");
+      const simPrevBtn = document.getElementById("simPrevBtn");
+      const simNextBtn = document.getElementById("simNextBtn");
+      const simPlayBtn = document.getElementById("simPlayBtn");
+      const simCaption = document.getElementById("simCaption");
+      const simStage = document.getElementById("simStage");
+      const simOwner = document.getElementById("simOwner");
+      const simUsed = document.getElementById("simUsed");
+      const simResult = document.getElementById("simResult");
+      const inspTitle = document.getElementById("inspTitle");
+      const inspRole = document.getElementById("inspRole");
+      const inspTip = document.getElementById("inspTip");
+
+      let currentFlowKey = "all";
+      let currentStepIdx = -1;
+      let playTimer = null;
+
+      function stopSimPlay() {
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+        }
+        simPlayBtn.textContent = "▶ Tự chạy mô phỏng";
+      }
+
+      function updateInspector(nodeKey) {
+        const info = NODE_INFO[nodeKey];
+        if (!info) return;
+        inspTitle.innerHTML = `<strong>${info.title}</strong> — <code>${info.file}</code>`;
+        inspRole.textContent = info.role;
+        inspTip.textContent = info.tip;
+      }
+
+      function applyStateStrip(st) {
+        simStage.textContent = st.stage;
+        simOwner.textContent = st.owner;
+        simUsed.textContent = st.used;
+        simResult.textContent = st.result;
+        simResult.className = `sim-state-val ${st.cls || ""}`;
+      }
+
+      function renderDiagram() {
+        const flow = FLOW_SCENARIOS[currentFlowKey];
+        const steps = flow.steps || [];
+        const hasSteps = steps.length > 0;
+        const activeStep = hasSteps && currentStepIdx >= 0 ? steps[currentStepIdx] : null;
+
+        // Reset all nodes & edges
+        allSvgNodes.forEach((n) => {
+          const key = n.dataset.node;
+          const inFlow = flow.nodes.includes(key);
+          n.classList.remove("dimmed", "active-node", "step-current", "step-blocked", "step-warn");
+          if (!inFlow) n.classList.add("dimmed");
+          else if (currentFlowKey !== "all") n.classList.add("active-node");
+        });
+
+        allSvgEdges.forEach((e) => {
+          const inFlow = flow.edges.includes(e.id);
+          e.classList.remove("dimmed", "active-edge", "step-edge", "blocked-edge", "bypass-edge");
+          if (e.id === "edge-staff-bypass") {
+            e.style.opacity = inFlow ? "1" : "0.07";
+          }
+          if (!inFlow) {
+            e.classList.add("dimmed");
+            e.setAttribute("marker-end", e.id === "edge-staff-bypass" ? "url(#arrowWarn)" : "url(#arrowDefault)");
+          } else if (currentFlowKey !== "all") {
+            e.classList.add("active-edge");
+            e.setAttribute("marker-end", "url(#arrowPrimary)");
+          } else {
+            e.setAttribute("marker-end", e.id === "edge-staff-bypass" ? "url(#arrowWarn)" : "url(#arrowDefault)");
+          }
+        });
+
+        if (activeStep) {
+          const nodeEl = document.getElementById(`node-${activeStep.node}`);
+          const edgeEl = activeStep.edge ? document.getElementById(activeStep.edge) : null;
+          if (nodeEl) {
+            nodeEl.classList.remove("active-node");
+            nodeEl.classList.add(
+              activeStep.blocked ? "step-blocked" : activeStep.warn ? "step-warn" : "step-current"
+            );
+          }
+          if (edgeEl) {
+            edgeEl.classList.remove("active-edge");
+            if (activeStep.blocked) {
+              edgeEl.classList.add("blocked-edge");
+              edgeEl.setAttribute("marker-end", "url(#arrowDanger)");
+            } else if (activeStep.warn) {
+              edgeEl.classList.add("bypass-edge");
+              edgeEl.setAttribute("marker-end", "url(#arrowWarn)");
+            } else {
+              edgeEl.classList.add("step-edge");
+              edgeEl.setAttribute("marker-end", "url(#arrowTeal)");
+            }
+          }
+          simCaption.innerHTML = activeStep.caption;
+          applyStateStrip(activeStep.state);
+          updateInspector(activeStep.node);
+        } else {
+          simCaption.innerHTML = flow.caption || "";
+          if (flow.state) applyStateStrip(flow.state);
+        }
+
+        simPrevBtn.disabled = !hasSteps || currentStepIdx <= 0;
+        simNextBtn.disabled = !hasSteps || currentStepIdx >= steps.length - 1;
+        simPlayBtn.disabled = !hasSteps;
+      }
+
+      flowPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          stopSimPlay();
+          currentFlowKey = pill.dataset.flow;
+          flowPills.forEach((p) => p.classList.toggle("active", p === pill));
+          const steps = FLOW_SCENARIOS[currentFlowKey].steps;
+          currentStepIdx = steps.length > 0 ? 0 : -1;
+          renderDiagram();
+        });
+      });
+
+      simPrevBtn.addEventListener("click", () => {
+        stopSimPlay();
+        if (currentStepIdx > 0) {
+          currentStepIdx -= 1;
+          renderDiagram();
+        }
+      });
+
+      simNextBtn.addEventListener("click", () => {
+        stopSimPlay();
+        const steps = FLOW_SCENARIOS[currentFlowKey].steps;
+        if (currentStepIdx < steps.length - 1) {
+          currentStepIdx += 1;
+          renderDiagram();
+        }
+      });
+
+      simPlayBtn.addEventListener("click", () => {
+        const steps = FLOW_SCENARIOS[currentFlowKey].steps;
+        if (!steps.length) return;
+        if (playTimer) {
+          stopSimPlay();
+          return;
+        }
+        if (currentStepIdx >= steps.length - 1) {
+          currentStepIdx = 0;
+          renderDiagram();
+        }
+        simPlayBtn.textContent = "❚❚ Dừng";
+        playTimer = setInterval(() => {
+          if (currentStepIdx < steps.length - 1) {
+            currentStepIdx += 1;
+            renderDiagram();
+          } else {
+            stopSimPlay();
+          }
+        }, 2100);
+      });
+
+      allSvgNodes.forEach((node) => {
+        const selectNode = () => {
+          updateInspector(node.dataset.node);
+          allSvgNodes.forEach((n) => n.classList.remove("active-node"));
+          node.classList.add("active-node");
+        };
+        node.addEventListener("click", selectNode);
+        node.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectNode();
+          }
+        });
+      });
+
+      renderDiagram();
+    })();
+  </script>
+</body>
+</html>

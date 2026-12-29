@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>NFTix — Cẩm nang Ôn tập &amp; Bảo vệ Đồ án</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elev: #111827;
+      --bg-soft: #172033;
+      --bg-code: #0b1220;
+      --border: #233047;
+      --border-strong: #334766;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --nav-bg: rgba(9, 13, 22, 0.88);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    body.light {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-soft: #f1f5f9;
+      --bg-code: #eef2f7;
+      --border: #dbe3ee;
+      --border-strong: #b6c4d8;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.1);
+      --nav-bg: rgba(248, 250, 252, 0.92);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.65;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.87em;
+    }
+    code {
+      background: var(--bg-code);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 120;
+      background: transparent;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.1s linear;
+    }
+
+    /* Sticky Header & Mobile Nav */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 14px 8px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand span { color: var(--accent); }
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+    .nav-pills::-webkit-scrollbar { display: none; }
+    .nav-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: #06101d;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    body.light .nav-pill.active, body.light .nav-pill:hover { color: #ffffff; }
+
+    /* Container */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--bg-elev) 0%, var(--bg-soft) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -70px;
+      top: -90px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 4.5vw, 2rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section.chapter {
+      margin-bottom: 26px;
+      scroll-margin-top: 108px;
+    }
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .chapter-num {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.92rem;
+    }
+    .chapter-head h2 {
+      margin: 0;
+      font-size: clamp(1.15rem, 3.6vw, 1.4rem);
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .card p { margin: 0 0 10px; }
+    .card p:last-child { margin-bottom: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .card { padding: 20px; }
+      .hero { padding: 28px 26px; }
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); }
+    .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout.rose { border-left-color: var(--rose); background: var(--rose-soft); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .b-blue { background: var(--accent-soft); color: var(--accent); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-rose { background: var(--rose-soft); color: var(--rose); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); }
+
+    /* Interactive 7-component architecture chain */
+    .arch-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .arch-node {
+      appearance: none;
+      flex: 1 1 calc(50% - 14px);
+      min-width: 128px;
+      text-align: left;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    @media (min-width: 720px) {
+      .arch-node { flex: 1 1 0; min-width: 112px; }
+    }
+    .arch-node:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .arch-node.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .arch-step {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+    }
+    .arch-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: block;
+      margin-top: 2px;
+    }
+    .arch-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+    }
+    .arch-arrow {
+      display: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    @media (min-width: 720px) { .arch-arrow { display: inline; } }
+    .arch-detail {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    .arch-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      appearance: none;
+      flex: 1 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--bg-elev);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    /* Clean lists */
+    ul.clean {
+      margin: 0;
+      padding-left: 18px;
+    }
+    ul.clean li { margin-bottom: 7px; }
+    ul.clean li:last-child { margin-bottom: 0; }
+
+    /* Table responsive */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 540px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-soft);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Factory SVG Box */
+    .diagram-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      min-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    /* Lifecycle Stepper */
+    .stage-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    @media (min-width: 600px) { .stage-row { grid-template-columns: repeat(4, 1fr); } }
+    .stage-btn {
+      appearance: none;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .stage-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .stage-idx { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .stage-name { font-size: 0.92rem; font-weight: 800; display: block; margin-top: 2px; }
+
+    /* 4-Layer Funnel */
+    .funnel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .funnel-step {
+      display: flex;
+      gap: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .funnel-step.l2 { border-left-color: var(--purple); }
+    .funnel-step.l3 { border-left-color: var(--amber); }
+    .funnel-step.l4 { border-left-color: var(--green); }
+    .funnel-num {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    /* Interactive QR Simulator */
+    .sim-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .sim-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm.primary {
+      background: var(--accent);
+      color: #06101d;
+      border-color: var(--accent);
+    }
+    body.light .btn-sm.primary { color: #ffffff; }
+    .btn-sm.danger { border-color: var(--rose); color: var(--rose); }
+    .sim-output {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .sim-bar {
+      height: 6px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .sim-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width 0.2s linear, background 0.2s ease;
+    }
+
+    /* Q&A Section */
+    .qa-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .qa-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #06101d;
+      border-color: var(--accent);
+    }
+    body.light .filter-pill.active { color: #ffffff; }
+
+    .qa-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .qa-item.mastered { border-color: var(--green); }
+    .qa-item.hidden { display: none; }
+    .qa-trigger {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 14px 15px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .qa-qnum {
+      color: var(--accent);
+      font-family: ui-monospace, monospace;
+      margin-right: 6px;
+    }
+    .qa-chev {
+      flex: 0 0 22px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      text-align: center;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .qa-item.open .qa-chev { transform: rotate(180deg); color: var(--accent); }
+    .qa-body {
+      display: none;
+      padding: 0 15px 15px;
+      border-top: 1px solid var(--border);
+      font-size: 0.91rem;
+    }
+    .qa-item.open .qa-body { display: block; animation: fadeIn 0.18s ease; }
+    .qa-punch {
+      margin: 12px 0 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      border-left: 3px solid var(--green);
+      font-weight: 600;
+    }
+    .qa-bonus {
+      margin-top: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--purple-soft);
+      border-left: 3px solid var(--purple);
+      font-size: 0.87rem;
+    }
+    .qa-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .master-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qa-item.mastered .master-btn {
+      background: var(--green);
+      color: #04130d;
+      border-color: var(--green);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 16px 0 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <a class="brand" href="#top">NFT<span>ix</span> <span class="brand-tag">Defense Guide</span></a>
+        <div class="top-actions">
+          <span class="badge b-green" id="masterCounter" title="Tiến độ ôn tập 10 câu tủ">0/10 câu tủ</span>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối">☀️ Sáng</button>
+        </div>
+      </div>
+      <nav class="nav-pills" aria-label="Mục lục nhanh">
+        <a class="nav-pill active" href="#s1">1. Toàn cảnh 60s</a>
+        <a class="nav-pill" href="#s2">2. Hybrid On/Off-chain</a>
+        <a class="nav-pill" href="#s3">3. Factory &amp; Contract</a>
+        <a class="nav-pill" href="#s4">4. Dynamic QR 4 lớp</a>
+        <a class="nav-pill" href="#s5">5. Deploy &amp; Mobile</a>
+        <a class="nav-pill" href="#s6">6. 10 Câu Phản biện</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow">⚡ Tài liệu ôn tập tốc hành trước giờ bảo vệ</div>
+      <h1>Hiểu sâu bản chất kỹ thuật &amp; tư duy thiết kế NFTix</h1>
+      <p>Không học vẹt từng dòng code. Tập trung trả lời câu hỏi <strong>“Tại sao thiết kế như vậy?”</strong>, nắm chắc ranh giới On-chain / Off-chain, mật mã Dynamic QR và 10 câu phản biện ăn điểm của hội đồng.</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <span class="stat-val">ERC-721</span>
+          <span class="stat-lbl">Factory độc lập</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">30 giây</span>
+          <span class="stat-lbl">Dynamic QR EIP-191</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">12 + 47</span>
+          <span class="stat-lbl">SC &amp; FE Tests Pass</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SECTION 1 ==================== -->
+    <section class="chapter" id="s1">
+      <div class="chapter-head">
+        <div class="chapter-num">1</div>
+        <h2>Bức tranh toàn cảnh trong 60 giây (Elevator Pitch)</h2>
+      </div>
+
+      <div class="card">
+        <h3>Bài toán thực tế NFTix giải quyết</h3>
+        <div class="grid-3">
+          <div style="background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <span class="badge b-rose">Vấn đề 1</span>
+            <p style="margin-top:6px;"><strong>Vé QR tĩnh dễ nhân bản:</strong> Chụp ảnh màn hình gửi cho 5 người, ai đến trước quét trước — người mua thật bị mất quyền lợi.</p>
+          </div>
+          <div style="background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <span class="badge b-amber">Vấn đề 2</span>
+            <p style="margin-top:6px;"><strong>CSDL tập trung là “hộp đen”:</strong> Sàn bán vé có thể âm thầm in vượt số lượng, sửa trạng thái vé, hoặc giữ doanh thu thiếu minh bạch.</p>
+          </div>
+          <div style="background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <span class="badge b-green">Lời giải NFTix</span>
+            <p style="margin-top:6px;"><strong>Vé = NFT ERC-721 + Dynamic QR 30s:</strong> Quyền sở hữu &amp; trạng thái dùng nằm bất biến trên Blockchain; vào cổng phải có chữ ký sống của chính chủ ví.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <strong>🎤 Câu chốt mở bài 15 giây trước hội đồng:</strong>
+          “NFTix là hệ thống phát hành và soát vé sự kiện ứng dụng kiến trúc <b>Hybrid On-chain / Off-chain</b>: dùng Smart Contract <b>ERC-721 theo Factory Pattern</b> để đảm bảo nguồn cung và chống dùng lại vé tuyệt đối, kết hợp <b>Dynamic QR ký số EIP-191 hiệu lực 30 giây</b> để chống chụp ảnh màn hình mà vẫn giữ phí ký bằng 0 cho khách.”
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Sơ đồ khối kiến trúc tổng thể 7 thành phần <span class="badge b-blue">Chạm vào từng khối để xem vai trò</span></h3>
+        <p style="font-size:0.86rem;color:var(--muted);">Luồng đi hai chiều từ thao tác người dùng đến máy ảo EVM và quay ngược về giao diện:</p>
+
+        <div class="arch-chain" id="archChain">
+          <button type="button" class="arch-node active" data-arch="0">
+            <span class="arch-step">01 • Tác nhân</span>
+            <span class="arch-title">Người dùng</span>
+            <span class="arch-sub">BTC / Khách / Staff</span>
+          </button>
+          <span class="arch-arrow">↔</span>
+          <button type="button" class="arch-node" data-arch="1">
+            <span class="arch-step">02 • Giao diện</span>
+            <span class="arch-title">React UI</span>
+            <span class="arch-sub">Chakra + QR Lib</span>
+          </button>
+          <span class="arch-arrow">↔</span>
+          <button type="button" class="arch-node" data-arch="2">
+            <span class="arch-step">03 • Cầu nối</span>
+            <span class="arch-title">Ethers.js</span>
+            <span class="arch-sub">ABI + Verify</span>
+          </button>
+          <span class="arch-arrow">↔</span>
+          <button type="button" class="arch-node" data-arch="3">
+            <span class="arch-step">04 • Ví ký số</span>
+            <span class="arch-title">MetaMask</span>
+            <span class="arch-sub">Signer (EIP-1193)</span>
+          </button>
+          <span class="arch-arrow">↔</span>
+          <button type="button" class="arch-node" data-arch="4">
+            <span class="arch-step">05 • Giao thức</span>
+            <span class="arch-title">JSON-RPC</span>
+            <span class="arch-sub">HTTP / HTTPS</span>
+          </button>
+          <span class="arch-arrow">↔</span>
+          <button type="button" class="arch-node" data-arch="5">
+            <span class="arch-step">06 • Hạ tầng</span>
+            <span class="arch-title">EVM Node</span>
+            <span class="arch-sub">Hardhat / Sepolia</span>
+          </button>
+          <span class="arch-arrow">↔</span>
+          <button type="button" class="arch-node" data-arch="6">
+            <span class="arch-step">07 • Logic lõi</span>
+            <span class="arch-title">Smart Contracts</span>
+            <span class="arch-sub">EventCreator → Event</span>
+          </button>
+        </div>
+
+        <div class="arch-detail" id="archDetail"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2 ==================== -->
+    <section class="chapter" id="s2">
+      <div class="chapter-head">
+        <div class="chapter-num">2</div>
+        <h2>Giải mã kiến trúc Hybrid On-chain / Off-chain</h2>
+      </div>
+
+      <div class="card">
+        <h3>Phân tách 3 vùng trách nhiệm trong NFTix</h3>
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="zone-write">🔴 Ghi On-chain (Tốn Gas)</button>
+          <button type="button" class="tab-btn" data-tab="zone-read">🟢 Đọc On-chain (0 Gas)</button>
+          <button type="button" class="tab-btn" data-tab="zone-off">🔵 Xử lý Off-chain (0 Gas)</button>
+        </div>
+
+        <div class="tab-pane active" id="zone-write">
+          <p><span class="badge b-rose">Thay đổi trạng thái sổ cái • Cần MetaMask ký Tx • Bất biến</span></p>
+          <ul class="clean">
+            <li><strong>Tạo sự kiện (<code>createEvent</code>):</strong> BTC triển khai hợp đồng <code>Event</code> mới với số vé &amp; giá niêm yết cố định.</li>
+            <li><strong>Mua vé &amp; Đúc NFT (<code>buyTicket</code>):</strong> Khách gửi đúng <code>msg.value == price</code>, EVM đúc ERC-721 vào ví và giảm <code>numTicketsLeft</code>.</li>
+            <li><strong>Khóa vé tại cổng (<code>useTicket</code>):</strong> BTC/Staff ghi vĩnh viễn <code>isUsed[tokenId] = true</code> để chặn dùng lại tuyệt đối.</li>
+            <li><strong>Quản trị (<code>setStage</code>, <code>setStaff</code>, <code>withdrawRevenue</code>):</strong> Mở/đóng bán, cấp quyền nhân viên, rút doanh thu ETH về ví BTC.</li>
+          </ul>
+        </div>
+
+        <div class="tab-pane" id="zone-read">
+          <p><span class="badge b-green">Truy vấn hàm view • Không cần ví vẫn chạy • 0 Gas</span></p>
+          <ul class="clean">
+            <li><strong>Hiển thị danh sách sự kiện:</strong> Dùng <code>JsonRpcProvider</code> gọi <code>getEvents()</code>, <code>name()</code>, <code>price()</code>, <code>numTicketsLeft()</code>, <code>stage()</code> — khách vừa vào web là xem được ngay mà không bị pop-up MetaMask làm phiền.</li>
+            <li><strong>Lọc vé của tôi:</strong> Đọc <code>balanceOf</code>, <code>ownerOf(j)</code>, <code>isUsed(j)</code> để dựng danh sách Ticket Stub.</li>
+            <li><strong>Đối chiếu thời gian thực tại cổng:</strong> <code>verifyTicketQr()</code> đọc song song 5 trạng thái (<code>ownerOf</code>, <code>isUsed</code>, <code>stage</code>, <code>owner</code>, <code>staff</code>) trước khi gọi giao dịch ghi.</li>
+          </ul>
+        </div>
+
+        <div class="tab-pane" id="zone-off">
+          <p><span class="badge b-blue">Chạy hoàn toàn trên trình duyệt • Tốc độ mili-giây • 0 Gas</span></p>
+          <ul class="clean">
+            <li><strong>Sinh &amp; Ký Dynamic QR:</strong> Tạo chuỗi <code>contractAddress:tokenId:timestamp</code>, gọi <code>signer.signMessage()</code> (EIP-191), vẽ QR bằng <code>qrcode.react</code> và đếm ngược 30 giây.</li>
+            <li><strong>Lọc rác sớm tại cổng:</strong> Quét camera (<code>html5-qrcode</code>), kiểm tra JSON, hạn 30s, giải mã chữ ký bằng <code>ethers.utils.verifyMessage()</code> — chặn ngay 100% vé giả/hết hạn mà <b>không lãng phí 1 đồng Gas nào</b>.</li>
+            <li><strong>UI/UX &amp; Ảnh bìa sự kiện:</strong> <code>pendingPurchase</code> (giỏ hàng tạm), <code>eventCover.js</code> ánh xạ ảnh bìa tĩnh theo địa chỉ contract (không nhồi ảnh nặng lên Blockchain).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tại sao phải LAI (Hybrid)? Không 100% On-chain, không 100% Off-chain?</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mô hình</th>
+                <th>Điểm mạnh</th>
+                <th>Điểm chết (Vì sao NFTix không chọn)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>100% Off-chain</strong><br><span class="badge b-rose">Truyền thống</span></td>
+                <td>Siêu nhanh, 0 phí Gas, UX quen thuộc.</td>
+                <td>Không chống được gian lận từ admin/DB bị hack; QR tĩnh dễ chụp gửi nhau; khó xác minh quyền sở hữu khi sang tay.</td>
+              </tr>
+              <tr>
+                <td><strong>100% On-chain</strong><br><span class="badge b-amber">Cực đoan</span></td>
+                <td>Mọi thứ bất biến tuyệt đối trên chuỗi.</td>
+                <td>Lưu ảnh/UI tốn phí cắt cổ; mỗi lần bấm “Lấy QR 30s” mà gửi Tx thì khách mất tiền gas + đợi 12s mới hiện mã → <b>không dùng được ngoài thực tế</b>.</td>
+              </tr>
+              <tr>
+                <td><strong>Hybrid (NFTix)</strong><br><span class="badge b-green">Tối ưu cân bằng</span></td>
+                <td><b>On-chain</b> giữ chân lý (sở hữu, tiền, <code>isUsed</code>).<br><b>Off-chain</b> giữ tốc độ &amp; UX (ký QR 0 gas, lọc rác tức thời).</td>
+                <td>Cần thiết kế chặt chẽ ranh giới tin cậy (xem Câu 2 mục Phản biện về nâng cấp EIP-712).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3 ==================== -->
+    <section class="chapter" id="s3">
+      <div class="chapter-head">
+        <div class="chapter-num">3</div>
+        <h2>Thiết kế Smart Contract &amp; Factory Pattern</h2>
+      </div>
+
+      <div class="card">
+        <h3>Tại sao dùng Factory Pattern (<code>EventCreator</code> → <code>Event</code>)?</h3>
+        <p>Thay vì nhồi hàng trăm sự kiện vào chung một hợp đồng khổng lồ, <code>EventCreator</code> đóng vai trò “nhà máy”: mỗi khi có BTC gọi <code>createEvent()</code>, nó <code>new Event(...)</code> sinh ra một Smart Contract ERC-721 độc lập hoàn toàn.</p>
+
+        <div class="diagram-box" aria-label="Sơ đồ Factory Pattern EventCreator tạo ra các Event độc lập">
+          <svg viewBox="0 0 640 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Factory Box -->
+            <rect x="195" y="10" width="250" height="52" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.6"/>
+            <text x="320" y="33" text-anchor="middle" fill="currentColor" font-size="13" font-weight="800">EventCreator (Factory)</text>
+            <text x="320" y="50" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="monospace">events[] • createEvent() • getEvents()</text>
+
+            <!-- Connectors -->
+            <path d="M250 62 L105 104" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <path d="M320 62 L320 104" stroke="#10b981" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <path d="M390 62 L535 104" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+            <!-- Child 1 -->
+            <rect x="15" y="106" width="180" height="72" rx="12" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.4"/>
+            <text x="105" y="127" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Event A (ERC-721)</text>
+            <text x="105" y="145" text-anchor="middle" fill="#94a3b8" font-size="10">Quỹ ETH riêng • Token #0..N</text>
+            <text x="105" y="162" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">Owner A + Staff A + Stage</text>
+
+            <!-- Child 2 -->
+            <rect x="230" y="106" width="180" height="72" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.4"/>
+            <text x="320" y="127" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Event B (ERC-721)</text>
+            <text x="320" y="145" text-anchor="middle" fill="#94a3b8" font-size="10">Quỹ ETH riêng • Token #0..M</text>
+            <text x="320" y="162" text-anchor="middle" fill="#10b981" font-size="10" font-family="monospace">Owner B + Staff B + Stage</text>
+
+            <!-- Child 3 -->
+            <rect x="445" y="106" width="180" height="72" rx="12" fill="rgba(167,139,250,0.08)" stroke="#a78bfa" stroke-width="1.4"/>
+            <text x="535" y="127" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Event C (ERC-721)</text>
+            <text x="535" y="145" text-anchor="middle" fill="#94a3b8" font-size="10">Quỹ ETH riêng • Token #0..K</text>
+            <text x="535" y="162" text-anchor="middle" fill="#a78bfa" font-size="10" font-family="monospace">Owner C + Staff C + Stage</text>
+          </svg>
+        </div>
+
+        <ul class="clean">
+          <li><strong>Cô lập quỹ ETH tuyệt đối:</strong> Tiền bán vé nằm trong <code>address(this).balance</code> của từng sự kiện. Khi BTC A gọi <code>withdrawRevenue()</code>, tuyệt đối không thể rút nhầm 1 wei nào của BTC B.</li>
+          <li><strong>Cô lập kho vé &amp; phân quyền:</strong> Mỗi sự kiện có bộ đếm <code>totalMinted</code>, bảng <code>isUsed</code>, danh sách <code>staff</code> và vòng đời <code>stage</code> riêng — nhân viên sự kiện A không thể soát vé sự kiện B.</li>
+          <li><strong>Tương thích chuẩn hệ sinh thái:</strong> Mỗi sự kiện là 1 bộ sưu tập NFT chuẩn ERC-721 (có <code>name</code>, <code>symbol</code>, địa chỉ riêng), hiển thị đẹp ngay trên MetaMask / OpenSea.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Vòng đời 4 giai đoạn (<code>Stages</code>) <span class="badge b-blue">Chạm để xem quyền &amp; chốt chặn</span></h3>
+        <div class="stage-row" id="stageRow">
+          <button type="button" class="stage-btn active" data-stage="0">
+            <span class="stage-idx">Stage 0</span>
+            <span class="stage-name">Prep</span>
+          </button>
+          <button type="button" class="stage-btn" data-stage="1">
+            <span class="stage-idx">Stage 1</span>
+            <span class="stage-name">Active</span>
+          </button>
+          <button type="button" class="stage-btn" data-stage="2">
+            <span class="stage-idx">Stage 2</span>
+            <span class="stage-name">CheckinOpen</span>
+          </button>
+          <button type="button" class="stage-btn" data-stage="3">
+            <span class="stage-idx">Stage 3</span>
+            <span class="stage-name">Closed</span>
+          </button>
+        </div>
+        <div class="arch-detail" id="stageDetail"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>4 Chốt chặn bảo mật trong <code>Event.sol</code></h3>
+          <ul class="clean">
+            <li><code>onlyOwner</code>: Khóa cứng <code>setStage</code>, <code>setStaff</code>, <code>withdrawRevenue</code> chỉ cho ví BTC tạo sự kiện.</li>
+            <li><code>onlyOwnerOrStaff</code>: Chỉ BTC hoặc ví đã được cấp <code>staff[addr] = true</code> mới được gọi <code>useTicket</code>. Người mua vé hay kẻ lạ bị revert ngay.</li>
+            <li><code>requiredStage</code>: Máy trạng thái chặn hành động sai thời điểm (không thể mua vé khi chưa <code>Active</code>, không thể soát vé khi chưa <code>CheckinOpen</code>).</li>
+            <li><strong>Checks-Effects-Interactions (CEI):</strong> Trong <code>buyTicket()</code>, contract kiểm tra điều kiện → cập nhật <code>totalMinted++</code>, <code>numTicketsLeft--</code> <b>TRƯỚC</b> rồi mới gọi <code>_safeMint()</code> (vốn gọi callback ra ngoài tới ví nhận), giúp triệt tiêu tấn công Reentrancy đúc lố vé. Trong <code>withdrawRevenue()</code>, dùng <code>owner.call{value: amount}("")</code> thay cho <code>.transfer()</code> để tương thích ví smart contract.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Tại sao <code>useTicket()</code> GIỮ NFT mà KHÔNG <code>_burn()</code>?</h3>
+          <p>Rất nhiều sinh viên thiết kế soát vé bằng cách đốt (<code>_burn</code>) NFT. NFTix cố ý chỉ đặt <code>isUsed[ticketID] = true</code> vì 3 lý do thực tế:</p>
+          <ul class="clean">
+            <li><strong>Kỷ vật số (POAP / Proof of Attendance):</strong> Vé vẫn nằm trong ví khách sau show diễn — làm bằng chứng đã tham dự để nhận airdrop, ưu đãi mua vé sớm mùa sau.</li>
+            <li><strong>Truy vết &amp; đối soát sạch sẽ:</strong> Nếu <code>_burn</code>, gọi <code>ownerOf(tokenId)</code> sẽ báo lỗi revert. Giữ NFT giúp lịch sử sở hữu luôn đọc được công khai, minh bạch.</li>
+            <li><strong>Trải nghiệm UI tự nhiên:</strong> Khách mở tab <em>Vé của tôi</em> vẫn thấy thẻ vé chuyển sang nhãn đỏ <code>Used</code> thay vì “bốc hơi” khó hiểu.</li>
+          </ul>
+          <div class="callout green">
+            <strong>💡 Điểm cộng thiết kế:</strong> Khóa dùng lại bằng <code>mapping(uint256 =&gt; bool) isUsed</code> còn rẻ Gas hơn xóa slot sở hữu &amp; cập nhật balance khi đốt NFT!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4 ==================== -->
+    <section class="chapter" id="s4">
+      <div class="chapter-head">
+        <div class="chapter-num">4</div>
+        <h2>Dynamic QR 30 giây &amp; Quy trình Xác thực 4 lớp</h2>
+      </div>
+
+      <div class="card">
+        <h3>Bản chất mật mã: Tại sao kẻ gian biết hết dữ liệu vé vẫn KHÔNG làm giả được QR?</h3>
+        <p>Trên Blockchain công khai, bất kỳ ai cũng xem được <code>contractAddress</code> và <code>tokenId</code> của bạn. Nếu QR chỉ chứa 2 thông tin này, ai cũng tự tạo QR giả để vào cổng được.</p>
+        <p>NFTix giải quyết bằng <strong>Chữ ký số bất đối xứng EIP-191</strong> gắn với <strong>nhãn thời gian thực</strong>:</p>
+        <div style="background:var(--bg-code);border:1px solid var(--border);border-radius:11px;padding:11px 12px;margin:8px 0;font-size:0.84rem;" class="mono">
+          Message = "${contractAddress}:${tokenId}:${timestamp}"<br>
+          Signature = MetaMask.personal_sign(Message, PrivateKey) <span style="color:var(--green)">// 0 Gas!</span>
+        </div>
+        <ul class="clean">
+          <li><strong>Chứng minh chính chủ tức thời:</strong> Chỉ người nắm <em>Private Key</em> của ví chủ vé mới sinh ra được <code>signature</code> khớp với <code>Message</code> tại đúng giây đó. Đổi dù chỉ 1 chữ số của <code>timestamp</code> hay <code>tokenId</code> → chữ ký vô hiệu ngay.</li>
+          <li><strong>Chống replay &amp; chụp màn hình:</strong> Kèm <code>timestamp</code> + TTL <strong>30 giây</strong> (<code>QR_TTL_MS = 30000</code>). Sau 30 giây, chữ ký cũ bị cổng từ chối dù chưa từng dùng.</li>
+          <li><strong>Tại sao dùng EIP-191 (<code>signMessage</code>)?</strong> MetaMask tự chèn tiền tố <code>\x19Ethereum Signed Message:\n</code> trước khi băm ký — đảm bảo chữ ký QR không bao giờ bị kẻ xấu lợi dụng biến thành một giao dịch rút tiền ETH hợp lệ.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Quy trình xác thực 4 lớp tại cổng <code>EntryGate</code> (Lọc từ rẻ → đắt)</h3>
+        <p style="font-size:0.87rem;color:var(--muted);">Nguyên tắc tối ưu: Chặn toàn bộ lỗi ở lớp 0 Gas trước, chỉ khi qua 100% kiểm tra mới gửi giao dịch tốn Gas lên EVM.</p>
+
+        <div class="funnel">
+          <div class="funnel-step">
+            <div class="funnel-num">1</div>
+            <div>
+              <strong>Lớp 1 — Lọc cấu trúc &amp; Thời hạn 30s <span class="badge b-blue">Off-chain • 0 Gas</span></strong>
+              <p style="margin:3px 0 0;font-size:0.88rem;"><code>parseTicketQr()</code> kiểm tra JSON hợp lệ (&le;4096 bytes), đủ trường, đúng định dạng chữ ký 65 byte (<code>0x</code> + 130 hex), <b>đúng địa chỉ sự kiện đang chọn</b> và <code>0 &lt; timestamp &le; now</code>, <code>now - timestamp &lt; 30000ms</code>.</p>
+            </div>
+          </div>
+          <div class="funnel-step l2">
+            <div class="funnel-num">2</div>
+            <div>
+              <strong>Lớp 2 — Giải mã chữ ký EIP-191 <span class="badge b-purple">Off-chain • 0 Gas</span></strong>
+              <p style="margin:3px 0 0;font-size:0.88rem;"><code>ethers.utils.verifyMessage(message, signature)</code> khôi phục địa chỉ ví người đã ký (<code>signerAddress</code>). Sai cấu trúc chữ ký hoặc payload bị sửa → chặn tức thì.</p>
+            </div>
+          </div>
+          <div class="funnel-step l3">
+            <div class="funnel-num">3</div>
+            <div>
+              <strong>Lớp 3 — Đối chiếu 5 sự thật On-chain <span class="badge b-amber">Read RPC • 0 Gas</span></strong>
+              <p style="margin:3px 0 0;font-size:0.88rem;">Gọi song song <code>Promise.all</code>: (1) <code>signerAddress == ownerOf(tokenId)</code> (chủ <b>hiện tại</b>), (2) <code>isUsed == false</code>, (3) <code>stage == CheckinOpen (2)</code>, (4) ví cổng là <code>owner</code> hoặc <code>staff</code>, rồi <b>kiểm tra lại hạn 30s lần nữa</b> đề phòng mạng RPC chậm làm quá giờ!</p>
+            </div>
+          </div>
+          <div class="funnel-step l4">
+            <div class="funnel-num">4</div>
+            <div>
+              <strong>Lớp 4 — Khóa trạng thái nguyên tử trên Blockchain <span class="badge b-green">Write Tx • Tốn Gas</span></strong>
+              <p style="margin:3px 0 0;font-size:0.88rem;">Gửi <code>useTicket(tokenId)</code>. Smart Contract kiểm tra lại quyền <code>onlyOwnerOrStaff</code>, <code>stage</code>, <code>!isUsed</code> rồi khóa cứng <code>isUsed[tokenId] = true</code> + emit <code>TicketUsed</code>. Chỉ sau <code>tx.wait()</code> thành công (<code>status === 1</code>) mới bật modal xanh kèm <code>TxHash</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Simulator -->
+        <div class="sim-box">
+          <strong>🧪 Mô phỏng nhanh 4 lớp phòng thủ (Thử bấm các kịch bản tấn công):</strong>
+          <div class="sim-btns">
+            <button type="button" class="btn-sm primary" data-sim="valid">✅ Quét vé hợp lệ</button>
+            <button type="button" class="btn-sm danger" data-sim="expired">⏱️ Ảnh chụp quá 30s</button>
+            <button type="button" class="btn-sm danger" data-sim="tamper">🛠️ Sửa tokenId trong QR</button>
+            <button type="button" class="btn-sm danger" data-sim="transferred">🔄 Bán NFT rồi dùng QR cũ</button>
+            <button type="button" class="btn-sm danger" data-sim="reused">🚫 Quét lại vé đã dùng</button>
+          </div>
+          <div class="sim-bar"><div class="sim-bar-fill" id="simBar"></div></div>
+          <div class="sim-output" id="simOut">Chọn một kịch bản ở trên để xem chính xác lớp nào chặn và chi phí Gas phát sinh.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5 ==================== -->
+    <section class="chapter" id="s5">
+      <div class="chapter-head">
+        <div class="chapter-num">5</div>
+        <h2>Kiến trúc Triển khai Thực tế (Local → Render + Sepolia + Mobile)</h2>
+      </div>
+
+      <div class="card">
+        <h3>So sánh Local Dev vs. Production (Render + Sepolia)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thành phần</th>
+                <th>Môi trường Local (Phát triển)</th>
+                <th>Môi trường Production (Demo thực tế)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Mạng Blockchain</strong></td>
+                <td><code>npx hardhat node</code> chạy tại <code>127.0.0.1:8545</code> (Chain ID <code>31337</code>), tạo block tức thì ~0s, 20 ví có sẵn 10.000 ETH ảo.</td>
+                <td><strong>Ethereum Sepolia Testnet</strong> (Chain ID <code>11155111</code> / <code>0xaa36a7</code>), đồng thuận PoS thực tế, block time ~12s, dùng SepoliaETH từ faucet.</td>
+              </tr>
+              <tr>
+                <td><strong>Kênh kết nối RPC</strong></td>
+                <td>Trỏ trực tiếp <code>http://127.0.0.1:8545</code> hoặc qua <code>setupProxy.js</code> (CRA dev server proxy <code>/rpc</code> để tránh CORS khi test cục bộ).</td>
+                <td>Biến môi trường <code>REACT_APP_RPC_URL</code> được nạp lúc build, trỏ thẳng tới node công khai HTTPS của <strong>Alchemy / Infura Sepolia</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Hosting Frontend</strong></td>
+                <td>React Dev Server (<code>npm start</code>, port 3000) chạy trên máy cá nhân, phải mở terminal mới truy cập được.</td>
+                <td><strong>Render Static Site</strong>: build tĩnh thành HTML/JS/CSS (<code>frontend/build</code>), không cần backend server, tự cấp chứng chỉ <b>HTTPS</b> miễn phí.</td>
+              </tr>
+              <tr>
+                <td><strong>Đồng bộ ABI</strong></td>
+                <td><code>scripts/deploy.js --network localhost</code> tự ghi địa chỉ &amp; ABI vào <code>frontend/src/contracts/</code>.</td>
+                <td>Deploy <code>EventCreator</code> 1 lần lên Sepolia, commit địa chỉ &amp; ABI mới nhất lên GitHub để Render tự động build lại.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>📱 Cách DApp chạy trên Điện thoại (MetaMask Mobile)</h3>
+          <p>Trình duyệt di động thông thường (Safari iOS / Chrome Android) <strong>không hỗ trợ cài extension</strong>, nên mở link trực tiếp sẽ thiếu <code>window.ethereum</code> (chỉ xem được sự kiện dạng read-only nhờ <code>REACT_APP_RPC_URL</code>).</p>
+          <p><strong>Giải pháp:</strong> Mở link Render bên trong <strong>trình duyệt tích hợp (In-App Browser) của MetaMask Mobile</strong>. Trình duyệt này tự động tiêm đối tượng <code>window.ethereum</code> chuẩn EIP-1193 vào webview — toàn bộ code React + Ethers.js (<code>buyTicket</code>, <code>signMessage</code>, <code>useTicket</code>) chạy mượt y hệt trên máy tính mà không phải viết app native!</p>
+        </div>
+
+        <div class="card">
+          <h3>📷 Vì sao bắt buộc có HTTPS của Render để quét QR?</h3>
+          <p>API mở camera trình duyệt (<code>navigator.mediaDevices.getUserMedia</code> mà thư viện <code>html5-qrcode</code> gọi) chỉ được phép hoạt động trong <strong>Secure Context</strong> (<code>localhost</code> hoặc <code>HTTPS</code>).</p>
+          <ul class="clean">
+            <li>Nếu chạy local qua IP LAN dạng <code>http://192.168.1.x:3000</code>, điện thoại sẽ <b>chặn cứng camera</b> vì mất an toàn.</li>
+            <li>Deploy lên <strong>Render Static Site</strong> tự động có chứng chỉ TLS/HTTPS chuẩn → <code>QrScanner.js</code> xin quyền và mở mượt <b>camera sau</b> (<code>facingMode: "environment"</code>) ngay trên điện thoại của nhân viên soát vé!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6 ==================== -->
+    <section class="chapter" id="s6">
+      <div class="chapter-head">
+        <div class="chapter-num">6</div>
+        <h2>Bộ 10 Câu hỏi Phản biện “Tủ” &amp; Cách trả lời ghi điểm</h2>
+      </div>
+
+      <div class="qa-toolbar">
+        <div class="qa-filters" id="qaFilters">
+          <button type="button" class="filter-pill active" data-cat="all">Tất cả (10)</button>
+          <button type="button" class="filter-pill" data-cat="security">Bảo mật &amp; QR</button>
+          <button type="button" class="filter-pill" data-cat="arch">Kiến trúc &amp; SC</button>
+          <button type="button" class="filter-pill" data-cat="scale">Mở rộng &amp; UX</button>
+        </div>
+        <button type="button" class="btn-sm" id="toggleAllQa">Mở tất cả</button>
+      </div>
+
+      <div id="qaList">
+        <!-- Q1 -->
+        <article class="qa-item" data-id="q1" data-cat="security">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q01.</span>Kẻ gian chụp màn hình mã QR của khách rồi gửi cho đồng bọn ở cổng khác quét trong vòng 30 giây thì sao?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Tuyệt đối không bao giờ có 2 người vào được bằng 1 vé nhờ khóa nguyên tử On-chain; cửa sổ 30s chỉ là bài toán đánh đổi giữa UX và an toàn.</div>
+            <p>Thứ nhất, so với QR tĩnh (có thể chụp từ nhiều ngày trước), việc giới hạn <b>30 giây</b> khiến kẻ gian gần như không có cơ hội đánh cắp từ xa vì chủ vé chỉ bấm ký ngay lúc đứng trước cổng. Thứ hai, nếu cả hai cùng quét trong 30 giây đó, EVM xử lý giao dịch tuần tự: giao dịch <code>useTicket</code> đầu tiên sẽ khóa <code>isUsed[tokenId] = true</code>, giao dịch thứ hai chắc chắn bị <code>revert("Ticket already used")</code> — bảo đảm nguyên tắc <b>1 vé = 1 người</b>.</p>
+            <div class="qa-bonus">⭐ <strong>Điểm cộng nâng cấp:</strong> Có thể giảm TTL xuống 15 giây, hoặc nâng cấp thành cơ chế <em>Challenge-Response</em> (máy quét cổng phát <code>nonce</code> ngẫu nhiên qua NFC/QR ngược lại để ví khách ký đúng nonce của cổng đó).</div>
+            <div class="qa-foot"><span class="badge b-rose">Bảo mật &amp; QR</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q2 -->
+        <article class="qa-item" data-id="q2" data-cat="security">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q02.</span>Smart Contract chưa tự check chữ ký QR mà check ở Frontend — nếu nhân viên cổng gian lận gọi thẳng <code>useTicket(0)</code> trên contract thì sao?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Đây là sự đánh đổi có chủ đích ở phiên bản Hybrid v1 (tin tưởng tập ví Staff được BTC ủy quyền), và nhóm đã thiết kế sẵn lộ trình nâng cấp lên EIP-712 On-chain.</div>
+            <p>Đúng vậy — hiện tại <code>verifyTicketQr()</code> xác minh chữ ký EIP-191 và hạn 30s ở Frontend, còn Smart Contract kiểm tra <code>onlyOwnerOrStaff</code> + <code>stage</code> + <code>!isUsed</code>. Thiết kế này giữ contract tối giản, tiết kiệm gas khi soát vé và phù hợp mô hình sự kiện có kiểm soát nhân sự cổng (BTC có thể thu hồi quyền qua <code>setStaff(addr, false)</code> và mọi hành vi gọi <code>useTicket</code> đều để lại dấu vết bất biến trên Blockchain).</p>
+            <div class="qa-bonus">⭐ <strong>Điểm cộng nâng cấp (Trustless 100%):</strong> Nâng cấp sang chuẩn <b>EIP-712 Typed Structured Data</b> gồm <code>(chainId, verifyingContract, tokenId, nonce, deadline)</code> và truyền chữ ký vào <code>useTicket(..., signature)</code> để Smart Contract tự dùng <code>ECDSA.recover()</code> đối chiếu <code>signer == ownerOf(tokenId)</code> ngay trên chuỗi — loại bỏ hoàn toàn niềm tin vào Frontend lẫn Staff!</div>
+            <div class="qa-foot"><span class="badge b-rose">Bảo mật &amp; QR</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q3 -->
+        <article class="qa-item" data-id="q3" data-cat="scale">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q03.</span>Trên Sepolia/Ethereum mỗi block mất 12–15 giây để confirm — ở concert hàng nghìn người soát vé như vậy có bị tắc cổng không?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Ethereum Layer 1 không dành cho giao dịch tần suất cao tại cổng; NFTix dùng Sepolia để chứng minh tương thích EVM, còn thực tế sẽ chạy trên Layer 2 hoặc Batch Check-in.</div>
+            <p>Ở giao diện hiện tại, nhóm đã xử lý UX bằng trạng thái chờ (<code>WaitingForTransactionMessage</code>), khóa nút chống bấm trùng (<code>processingRef</code>, <code>txBeingSent</code>) và chỉ hiện kết quả xanh sau <code>tx.wait()</code> để không báo ảo. Tuy nhiên với block time 12s của L1, thông lượng cổng vật lý sẽ chậm.</p>
+            <div class="qa-bonus">⭐ <strong>Điểm cộng nâng cấp thực tế:</strong> (1) Deploy nguyên mã nguồn Solidity lên <b>Layer 2</b> (Arbitrum, Optimism, Base, Polygon) có tốc độ xác nhận mềm <b>0.25–2 giây</b> và phí gas &lt; $0.001; (2) Với concert cực lớn: kết hợp <b>Optimistic Gate</b> (xác thực chữ ký + <code>ownerOf</code> trong &lt;200ms, đánh dấu Redis đồng bộ giữa các cổng để cho khách qua ngay, rồi gom lô gọi <code>batchUseTickets()</code> chốt lên chuỗi mỗi 30 giây).</div>
+            <div class="qa-foot"><span class="badge b-amber">Mở rộng &amp; UX</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q4 -->
+        <article class="qa-item" data-id="q4" data-cat="scale">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q04.</span>Hàm <code>getEventsData()</code> trong <code>Dapp.js</code> đang duyệt tuyến tính <code>for (j = 0; j &lt; totalMinted; j++)</code> gọi <code>ownerOf(j)</code> — nếu sự kiện có 10.000 vé thì sao?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Vòng lặp O(N) là điểm nghẽn RPC đã được nhóm nhận diện rõ trong chương Hạn chế; giải pháp chuẩn công nghiệp là dùng Indexer (The Graph) lắng nghe Event Log.</div>
+            <p>Vì phiên bản hiện tại là <b>Pure Static DApp (không có backend server)</b> và kế thừa <code>ERC721</code> tối giản (không gánh chi phí gas đắt của <code>ERC721Enumerable</code>), Frontend buộc phải quét từ <code>0</code> đến <code>totalMinted - 1</code>. Ở quy mô demo vài chục vé thì rất nhanh, nhưng ở 10.000 vé sẽ gây nghẽn hàng nghìn request JSON-RPC và bị rate-limit bởi Alchemy/Infura.</p>
+            <div class="qa-bonus">⭐ <strong>Điểm cộng nâng cấp:</strong> Smart Contract NFTix <b>đã emit đầy đủ Event Log</b> (<code>CreateEvent</code>, <code>CreateTicket</code>, <code>Transfer</code>, <code>TicketUsed</code>). Chỉ cần gắn <b>The Graph (Subgraph)</b> hoặc Indexer (Ponder / Alchemy NFT API) đọc log này vào DB chỉ mục — Frontend chỉ cần gọi 1 query GraphQL O(1) kèm phân trang là lấy tức thì toàn bộ vé của ví.</div>
+            <div class="qa-foot"><span class="badge b-amber">Mở rộng &amp; UX</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q5 -->
+        <article class="qa-item" data-id="q5" data-cat="arch">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q05.</span>Tại sao phải dùng Blockchain cho bài toán bán vé trong khi MySQL/PostgreSQL làm nhanh hơn, rẻ hơn?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Database tập trung giải quyết bài toán tốc độ, còn Blockchain giải quyết bài toán NIỀM TIN và QUYỀN SỞ HỮU công khai không cần trung gian.</div>
+            <p>Trong hệ thống vé truyền thống: (1) Khách phải tin tuyệt đối nhà phát hành không bán lố vé hay sửa DB; (2) Khi mua đi bán lại vé giữa hai người lạ rất dễ bị lừa chuyển tiền xong người bán vẫn giữ mã QR; (3) Khi nền tảng bán vé đóng cửa, dữ liệu vé mất sạch. Với NFTix: <code>numTickets</code> bị khóa bất biến, quyền sở hữu <code>ownerOf</code> do chính ví khách nắm giữ, và bất kỳ ai cũng kiểm chứng được tính thật giả của vé công khai.</p>
+            <div class="qa-bonus">⭐ <strong>Chốt tư duy kỹ sư:</strong> Không phải dự án nào cũng cần Blockchain — nhưng bài toán tài sản khan hiếm, dễ làm giả và có giao dịch thứ cấp như vé sự kiện là use-case chuẩn mực của NFT.</div>
+            <div class="qa-foot"><span class="badge b-blue">Kiến trúc &amp; SC</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q6 -->
+        <article class="qa-item" data-id="q6" data-cat="arch">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q06.</span>Tách mỗi sự kiện thành 1 Smart Contract (Factory Pattern) có tốn Gas deploy hơn gom chung vào 1 contract không?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Có tốn gas tạo sự kiện hơn, nhưng đổi lại sự an toàn tuyệt đối về cô lập quỹ ETH và phân quyền — và hoàn toàn có thể tối ưu giảm ~90% gas bằng EIP-1167 Minimal Proxy.</div>
+            <p>Việc tách mỗi <code>Event</code> là một contract riêng giúp loại bỏ rủi ro “một lỗi nhỏ rút sạch tiền của mọi BTC khác”, tách sạch <code>staff</code>, <code>stage</code>, và để mỗi sự kiện là một bộ sưu tập ERC-721 chuẩn mực. Hơn nữa, chi phí deploy chỉ trả <b>1 lần duy nhất</b> bởi BTC khi tạo sự kiện, còn chi phí khách mua vé (<code>buyTicket</code>) không đổi.</p>
+            <div class="qa-bonus">⭐ <strong>Điểm cộng nâng cấp:</strong> Ở bản production, thay <code>new Event(...)</code> bằng <b>EIP-1167 Minimal Proxy (OpenZeppelin Clones)</b> — chỉ deploy 1 bản mẫu logic rồi clone địa chỉ siêu nhẹ, giữ nguyên lợi ích cô lập quỹ mà giảm tới ~90% phí gas tạo sự kiện!</div>
+            <div class="qa-foot"><span class="badge b-blue">Kiến trúc &amp; SC</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q7 -->
+        <article class="qa-item" data-id="q7" data-cat="security">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q07.</span>Nếu người A tạo mã QR rồi lập tức chuyển nhượng (transfer) NFT vé sang ví người B, sau đó người A mang QR vừa tạo đi quét trong 30 giây thì có vào được không?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Bị chặn 100% ở Lớp 3! Mã QR chỉ có hiệu lực nếu người ký trùng khớp với chủ sở hữu HIỆN TẠI trên chuỗi.</div>
+            <p>Khi cổng quét QR của người A, Lớp 2 giải mã chữ ký ra <code>signerAddress = Ví A</code>. Ngay lập tức Lớp 3 truy vấn <code>eventContract.ownerOf(tokenId)</code> trên Blockchain và nhận về <code>Ví B</code>. Vì <code>Ví A ≠ Ví B</code>, hàm <code>verifyTicketQr()</code> lập tức ném lỗi <em>“Chữ ký QR không khớp chủ sở hữu hiện tại của vé”</em> và không gửi giao dịch soát vé.</p>
+            <div class="qa-bonus">⭐ <strong>Bằng chứng kiểm thử:</strong> Kịch bản này đã được viết test tự động (<code>ticketQr.test.js</code>) và kiểm thử tích hợp thực tế (<code>IT06</code>) đều Pass 100%.</div>
+            <div class="qa-foot"><span class="badge b-rose">Bảo mật &amp; QR</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q8 -->
+        <article class="qa-item" data-id="q8" data-cat="arch">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q08.</span>Smart Contract có nguy cơ bị tấn công Reentrancy hoặc tràn số (Integer Overflow) khi mua vé và rút tiền không?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Đã phòng thủ ở cả 3 tầng: Solidity 0.8.17 chống tràn số sẵn, <code>buyTicket</code> tuân thủ CEI trước <code>_safeMint</code>, và <code>withdrawRevenue</code> khóa <code>onlyOwner</code>.</div>
+            <ul class="clean">
+              <li><strong>Tràn số (Overflow/Underflow):</strong> Dùng <code>pragma solidity ^0.8.17</code> tích hợp sẵn kiểm tra số học, tự revert khi tràn; giá vé ở Frontend giữ bằng <code>BigNumber</code> (không convert <code>Number</code>).</li>
+              <li><strong>Reentrancy ở <code>buyTicket()</code>:</strong> Tuy <code>_safeMint()</code> có gọi callback <code>onERC721Received</code> ra ngoài, code đã cập nhật <code>totalMinted++</code> và <code>numTicketsLeft--</code> <b>trước</b> khi gọi <code>_safeMint</code> (đúng chuẩn Checks-Effects-Interactions), nên hợp đồng tấn công không thể đúc vượt số vé hay lấy miễn phí.</li>
+              <li><strong>Rút tiền ở <code>withdrawRevenue()</code>:</strong> Dùng <code>owner.call{value: amount}("")</code> kèm <code>require(sent)</code> và khóa <code>onlyOwner</code> nên người ngoài không thể gọi.</li>
+            </ul>
+            <div class="qa-bonus">⭐ <strong>Điểm cộng bảo mật sâu:</strong> Trước khi lên Mainnet sẽ bổ sung <code>ReentrancyGuard</code> (<code>nonReentrant</code>) từ OpenZeppelin cho cả <code>buyTicket</code> và <code>withdrawRevenue</code> làm lớp phòng vệ chiều sâu (Defense-in-Depth).</div>
+            <div class="qa-foot"><span class="badge b-blue">Kiến trúc &amp; SC</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q9 -->
+        <article class="qa-item" data-id="q9" data-cat="scale">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q09.</span>Khách đi xem ca nhạc phổ thông không biết cài MetaMask, không có ETH trả phí Gas — làm sao ứng dụng thực tế?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Đây là rào cản UX chung của Web3; đồ án hiện chứng minh đúng lõi phi tập trung, còn khi thương mại hóa sẽ “ẩn Blockchain đi” bằng Account Abstraction (ERC-4337).</div>
+            <p>Ở giai đoạn đồ án học thuật, việc giữ luồng kết nối MetaMask trực tiếp giúp thể hiện minh bạch từng bước ký giao dịch, tiêu gas và quản lý khóa cá nhân của Web3. Khi triển khai đại chúng cho khán giả phổ thông, không ai nên bị ép nhớ 12 từ khóa khôi phục hay mua ETH mới đi xem concert được.</p>
+            <div class="qa-bonus">⭐ <strong>Lộ trình Web2.5 UX:</strong> Tích hợp <b>Embedded Smart Wallet (ERC-4337)</b> đăng nhập bằng Google/Email/Passkey + <b>Paymaster (Gasless Meta-Transactions)</b> để BTC tài trợ toàn bộ phí gas trên L2 + cổng thanh toán Fiat On-ramp (VNĐ/MoMo/Thẻ). Khách thao tác mượt như đặt vé thường nhưng vẫn sở hữu NFT thật phía dưới.</div>
+            <div class="qa-foot"><span class="badge b-amber">Mở rộng &amp; UX</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+
+        <!-- Q10 -->
+        <article class="qa-item" data-id="q10" data-cat="security">
+          <button type="button" class="qa-trigger">
+            <span><span class="qa-qnum">Q10.</span>Tại sao phí Gas check-in (<code>useTicket</code>) do ví Staff/BTC trả chứ không phải khách? Và nếu đồng hồ 2 điện thoại bị lệch giờ thì QR có lỗi không?</span>
+            <span class="qa-chev">▼</span>
+          </button>
+          <div class="qa-body">
+            <div class="qa-punch">🎯 Câu chốt: Để khách vào cổng với 0 Gas và giữ toàn quyền khóa vé trong tay BTC; đồng thời nhận diện rõ bài toán lệch đồng hồ (clock skew) của thiết bị di động.</div>
+            <ul class="clean">
+              <li><strong>Vì sao BTC/Staff trả gas <code>useTicket</code>?</strong> (1) Khách mua vé xong có thể tiêu hết ETH lẻ trong ví — nếu bắt khách trả gas check-in sẽ kẹt ngay tại cổng; (2) Chỉ <code>onlyOwnerOrStaff</code> mới được gọi <code>useTicket</code> để khách không tự hủy vé nhầm và kẻ xấu không spam contract; (3) Chi phí vận hành cực thấp (~35k gas, chưa tới 20 đồng VNĐ trên L2).</li>
+              <li><strong>Bài toán lệch đồng hồ (Clock Skew):</strong> Hàm <code>assertQrFresh()</code> kiểm tra <code>payload.timestamp &gt; now</code> (chặn thời gian tương lai) và <code>now - timestamp &gt;= 30000ms</code>. Nếu máy khách nhanh hơn máy nhân viên vài giây sẽ bị báo lỗi thời gian tương lai.</li>
+            </ul>
+            <div class="qa-bonus">⭐ <strong>Cách xử lý thực tế:</strong> Thiết bị di động hiện đại mặc định đồng bộ NTP tự động; có thể nới thêm biên dung sai nhỏ (ví dụ cho phép lệch tương lai ±5 giây) hoặc chuyển sang so sánh với <code>block.timestamp</code> khi triển khai xác thực EIP-712 trên Smart Contract.</div>
+            <div class="qa-foot"><span class="badge b-rose">Bảo mật &amp; QR</span><button type="button" class="master-btn">✓ Đánh dấu đã thuộc</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <strong>NFTix Defense Study Guide</strong> • Tổng hợp trực tiếp từ mã nguồn <code>contracts/Event.sol</code>, <code>scripts/deploy.js</code> &amp; <code>frontend/src/*</code>.<br>
+      File HTML độc lập — mở tức thì trên điện thoại kể cả khi không có Internet.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      function safeGet(key, fallback) {
+        try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch { /* ignore in restricted webviews */ }
+      }
+
+      // 1. Theme toggle with localStorage
+      const themeBtn = document.getElementById("themeToggle");
+      const savedTheme = safeGet("nftix_guide_theme", "dark");
+      if (savedTheme === "light") {
+        document.body.classList.add("light");
+        themeBtn.textContent = "🌙 Tối";
+      }
+      themeBtn.addEventListener("click", () => {
+        const isLight = document.body.classList.toggle("light");
+        themeBtn.textContent = isLight ? "🌙 Tối" : "☀️ Sáng";
+        safeSet("nftix_guide_theme", isLight ? "light" : "dark");
+      });
+
+      // 2. Reading progress & active nav pill
+      const progressBar = document.getElementById("progressBar");
+      const sections = Array.from(document.querySelectorAll("section.chapter"));
+      const navPills = Array.from(document.querySelectorAll(".nav-pill"));
+
+      function onScroll() {
+        const h = document.documentElement;
+        const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+        progressBar.style.width = Math.min(100, Math.max(0, pct)) + "%";
+
+        let currentId = sections[0]?.id;
+        for (const sec of sections) {
+          if (sec.getBoundingClientRect().top <= 140) currentId = sec.id;
+        }
+        navPills.forEach((pill) => {
+          const active = pill.getAttribute("href") === "#" + currentId;
+          pill.classList.toggle("active", active);
+          if (active) {
+            pill.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+          }
+        });
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      // 3. Section 1: Interactive 7-Component Architecture
+      const archData = [
+        {
+          title: "01. Người dùng (3 Vai trò tách biệt)",
+          badge: "BTC • Khách • Staff",
+          desc: "Ba nhóm tác nhân dùng chính địa chỉ ví Ethereum làm định danh (không cần đăng ký tài khoản/mật khẩu): <b>Ban tổ chức (Owner)</b> tạo sự kiện, đổi stage, cấp quyền staff, rút ETH; <b>Khách (Buyer)</b> mua NFT vé &amp; ký Dynamic QR; <b>Nhân viên cổng (Staff)</b> quét QR và chốt check-in."
+        },
+        {
+          title: "02. React UI (frontend/src/components/*)",
+          badge: "React 18 + Chakra UI",
+          desc: "4 phân hệ rõ ràng: <code>BuyTickets</code> (khám phá), <code>MyTickets</code> + <code>TicketQrModal</code> (thanh toán &amp; hiện QR nền trắng đếm ngược 30s), <code>EntryGate</code> + <code>QrScanner</code> (camera quét QR &amp; ô dán dự phòng), <code>CreateEvent</code> &amp; <code>MyEvents</code> (quản trị BTC)."
+        },
+        {
+          title: "03. Ethers.js v5 &amp; Tệp ABI",
+          badge: "Mã hóa / Giải mã",
+          desc: "Dùng tệp ABI do <code>scripts/deploy.js</code> xuất ra (<code>EventCreator.json</code>, <code>Event.json</code>) để dịch lời gọi JS thành calldata EVM. Đồng thời cung cấp hàm mật mã off-chain <code>ethers.utils.verifyMessage()</code> và xử lý số tiền chính xác bằng <code>BigNumber</code> (ETH ↔ wei)."
+        },
+        {
+          title: "04. MetaMask (Signer / EIP-1193)",
+          badge: "Giữ Private Key",
+          desc: "Inject đối tượng <code>window.ethereum</code> vào trình duyệt (hoặc MetaMask Mobile Browser). Chịu trách nhiệm ký 2 loại: (1) <b>Ký giao dịch on-chain</b> (tốn gas: tạo event, mua vé, check-in) và (2) <b>Ký thông điệp EIP-191</b> (<code>signMessage</code>, 0 gas để sinh Dynamic QR)."
+        },
+        {
+          title: "05. Giao thức JSON-RPC",
+          badge: "HTTP / HTTPS",
+          desc: "Kênh vận chuyển dữ liệu chuẩn giữa Frontend/MetaMask và Node Blockchain. Khi chưa nối ví, <code>Dapp.js</code> dùng <code>JsonRpcProvider</code> gọi <code>eth_call</code> (chỉ đọc, 0 gas); khi nối ví, giao dịch đã ký đi qua <code>eth_sendRawTransaction</code>."
+        },
+        {
+          title: "06. EVM Node (Hardhat Local / Sepolia Testnet)",
+          badge: "Môi trường thực thi",
+          desc: "Nơi chạy máy ảo EVM, xác thực chữ ký, thực thi bytecode Solidity và lưu trữ sổ cái. Local dùng <code>npx hardhat node</code> (Chain ID <code>31337</code>); Production kết nối <b>Sepolia Testnet</b> (Chain ID <code>11155111</code>) qua cổng RPC Alchemy/Infura."
+        },
+        {
+          title: "07. Smart Contracts (EventCreator &amp; Event)",
+          badge: "Solidity 0.8.17 + ERC-721",
+          desc: "Nguồn chân lý cuối cùng trên chuỗi. <code>EventCreator</code> sinh và lưu danh sách địa chỉ sự kiện; mỗi <code>Event</code> kế thừa OpenZeppelin <code>ERC721</code> để khóa chặt tổng cung vé, quyền sở hữu <code>ownerOf</code>, trạng thái <code>isUsed</code>, phân quyền <code>staff</code> và két tiền ETH."
+        }
+      ];
+      const archNodes = document.querySelectorAll(".arch-node");
+      const archDetail = document.getElementById("archDetail");
+
+      function renderArch(idx) {
+        const d = archData[idx];
+        archNodes.forEach((n, i) => n.classList.toggle("active", i === idx));
+        archDetail.innerHTML =
+          '<div class="arch-detail-head"><strong>' + d.title + '</strong><span class="badge b-blue">' + d.badge + '</span></div>' +
+          '<div>' + d.desc + '</div>';
+      }
+      archNodes.forEach((n) => n.addEventListener("click", () => renderArch(Number(n.dataset.arch))));
+      renderArch(0);
+
+      // 4. Section 2: Hybrid Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanes = document.querySelectorAll(".tab-pane");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          tabPanes.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // 5. Section 3: 4-Stage Lifecycle Interactive Stepper
+      const stageData = [
+        {
+          title: "Stage 0: Prep (Chuẩn bị — Mặc định khi mới deploy)",
+          badge: "Khóa mua & Khóa cổng",
+          color: "b-blue",
+          body: "Sự kiện vừa được tạo từ <code>EventCreator</code>. BTC kiểm tra lại thông số, cấp quyền ví nhân viên qua <code>setStaff()</code>. Nếu ai gọi <code>buyTicket()</code> hay <code>useTicket()</code> lúc này đều bị <code>requiredStage</code> chặn với lỗi <code>Invalid event stage</code>."
+        },
+        {
+          title: "Stage 1: Active (Đang mở bán vé)",
+          badge: "Mở buyTicket()",
+          color: "b-green",
+          body: "Sự kiện xuất hiện trên tab <b>Khám phá sự kiện</b> (<code>BuyTickets.js</code> lọc <code>stage === 1</code>). Khách gửi đúng <code>msg.value == price</code> để đúc NFT vé tuần tự (<code>Token #0, #1...</code>). Cổng soát vé <code>useTicket()</code> vẫn bị khóa."
+        },
+        {
+          title: "Stage 2: CheckinOpen (Mở cổng soát vé)",
+          badge: "Mở useTicket()",
+          color: "b-amber",
+          body: "Sự kiện xuất hiện trong dropdown của tab <b>Soát vé (EntryGate)</b>. Khóa mua vé mới (<code>buyTicket</code> bị revert), mở khóa <code>useTicket(tokenId)</code> cho ví <code>owner</code> hoặc <code>staff</code> để quét Dynamic QR và đánh dấu <code>isUsed = true</code>."
+        },
+        {
+          title: "Stage 3: Closed (Kết thúc sự kiện)",
+          badge: "Đóng toàn bộ nghiệp vụ vé",
+          color: "b-rose",
+          body: "Khóa cả mua vé lẫn soát vé. Toàn bộ vé NFT vẫn nằm yên trong ví khách như kỷ vật số; BTC gọi <code>withdrawRevenue()</code> để rút trọn vẹn số dư ETH của contract về ví."
+        }
+      ];
+      const stageBtns = document.querySelectorAll(".stage-btn");
+      const stageDetail = document.getElementById("stageDetail");
+      function renderStage(idx) {
+        const s = stageData[idx];
+        stageBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
+        stageDetail.innerHTML =
+          '<div class="arch-detail-head"><strong>' + s.title + '</strong><span class="badge ' + s.color + '">' + s.badge + '</span></div>' +
+          '<div>' + s.body + '</div>';
+      }
+      stageBtns.forEach((b) => b.addEventListener("click", () => renderStage(Number(b.dataset.stage))));
+      renderStage(0);
+
+      // 6. Section 4: Interactive 4-Layer Simulator
+      const simOut = document.getElementById("simOut");
+      const simBar = document.getElementById("simBar");
+      const simScenarios = {
+        valid: {
+          pct: 100, color: "var(--green)",
+          html: "<strong>✅ QUA CẢ 4 LỚP → GHI ON-CHAIN THÀNH CÔNG</strong><br>" +
+                "• Lớp 1: JSON chuẩn, đúng event, còn hạn 24s (&lt;30s) → OK (0 Gas)<br>" +
+                "• Lớp 2: <code>verifyMessage</code> khôi phục ra <code>0xBuyer...1234</code> → OK (0 Gas)<br>" +
+                "• Lớp 3: <code>ownerOf(0) == 0xBuyer...1234</code>, <code>isUsed == false</code>, <code>stage == 2</code>, ví cổng là Staff → OK (0 Gas)<br>" +
+                "• Lớp 4: Gọi <code>useTicket(0)</code> → khóa <code>isUsed[0] = true</code>, trả về <code>TxHash</code>!"
+        },
+        expired: {
+          pct: 25, color: "var(--rose)",
+          html: "<strong>🛑 BỊ CHẶN NGAY TẠI LỚP 1 (Off-chain • 0 Gas)</strong><br>" +
+                "<code>assertQrFresh()</code> phát hiện <code>now - timestamp &gt;= 30000ms</code>.<br>" +
+                "👉 Báo lỗi: <em>“Mã QR đã hết hạn. Vui lòng lấy mã QR mới.”</em> Không tốn 1 request RPC hay 1 wei phí gas nào!"
+        },
+        tamper: {
+          pct: 50, color: "var(--rose)",
+          html: "<strong>🛑 BỊ CHẶN TẠI LỚP 2–3 (Mật mã EIP-191 • 0 Gas)</strong><br>" +
+                "Kẻ gian sửa <code>tokenId: 0</code> thành <code>tokenId: 5</code> trong chuỗi JSON nhưng không có Private Key ký lại.<br>" +
+                "👉 <code>verifyMessage()</code> khôi phục ra một địa chỉ ngẫu nhiên hoàn toàn khác <code>ownerOf(5)</code> → Bị từ chối ngay trước khi chạm vào Smart Contract!"
+        },
+        transferred: {
+          pct: 75, color: "var(--amber)",
+          html: "<strong>🛑 BỊ CHẶN TẠI LỚP 3 (Đối chiếu On-chain • 0 Gas)</strong><br>" +
+                "Chữ ký của chủ cũ hợp lệ và vẫn trong 30 giây, nhưng Lớp 3 gọi <code>contract.ownerOf(tokenId)</code> trả về địa chỉ <b>chủ mới</b>.<br>" +
+                "👉 Báo lỗi: <em>“Chữ ký QR không khớp chủ sở hữu hiện tại của vé.”</em>"
+        },
+        reused: {
+          pct: 75, color: "var(--rose)",
+          html: "<strong>🛑 BỊ CHẶN TẠI LỚP 3 (và dự phòng bởi Lớp 4)</strong><br>" +
+                "Lớp 3 đọc <code>isUsed(tokenId) == true</code> → chặn ngay tại cổng (0 Gas).<br>" +
+                "👉 Kể cả nếu ai đó vượt mặt Frontend gọi thẳng contract, Lớp 4 (<code>require(!isUsed[ticketID])</code>) vẫn <b>revert giao dịch trên EVM</b>!"
+        }
+      };
+      document.querySelectorAll("[data-sim]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const s = simScenarios[btn.dataset.sim];
+          simBar.style.width = s.pct + "%";
+          simBar.style.background = s.color;
+          simOut.innerHTML = s.html;
+        });
+      });
+
+      // 7. Section 6: Interactive Q&A Accordion, Filter & Mastery Tracker
+      const qaItems = Array.from(document.querySelectorAll(".qa-item"));
+      const masterCounter = document.getElementById("masterCounter");
+      const STORAGE_KEY = "nftix_guide_mastered_v1";
+      let mastered;
+      try {
+        mastered = new Set(JSON.parse(safeGet(STORAGE_KEY, "[]")));
+      } catch {
+        mastered = new Set();
+      }
+
+      function syncMasteryUI() {
+        qaItems.forEach((item) => {
+          const isDone = mastered.has(item.dataset.id);
+          item.classList.toggle("mastered", isDone);
+          const btn = item.querySelector(".master-btn");
+          btn.textContent = isDone ? "✅ Đã thuộc câu này" : "✓ Đánh dấu đã thuộc";
+        });
+        masterCounter.textContent = mastered.size + "/" + qaItems.length + " câu tủ";
+        safeSet(STORAGE_KEY, JSON.stringify(Array.from(mastered)));
+      }
+
+      qaItems.forEach((item) => {
+        item.querySelector(".qa-trigger").addEventListener("click", () => {
+          item.classList.toggle("open");
+        });
+        item.querySelector(".master-btn").addEventListener("click", () => {
+          const id = item.dataset.id;
+          if (mastered.has(id)) mastered.delete(id);
+          else mastered.add(id);
+          syncMasteryUI();
+        });
+      });
+      // Open Q1 by default for immediate value
+      qaItems[0]?.classList.add("open");
+      syncMasteryUI();
+
+      // Filter pills
+      const filterPills = document.querySelectorAll(".filter-pill");
+      filterPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          filterPills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          const cat = pill.dataset.cat;
+          qaItems.forEach((item) => {
+            item.classList.toggle("hidden", cat !== "all" && item.dataset.cat !== cat);
+          });
+        });
+      });
+
+      // Expand / Collapse all
+      const toggleAllBtn = document.getElementById("toggleAllQa");
+      let allOpen = false;
+      toggleAllBtn.addEventListener("click", () => {
+        allOpen = !allOpen;
+        qaItems.forEach((item) => {
+          if (!item.classList.contains("hidden")) {
+            item.classList.toggle("open", allOpen);
+          }
+        });
+        toggleAllBtn.textContent = allOpen ? "Thu gọn tất cả" : "Mở tất cả";
+      });
+    })();
+  </script>
+</body>
+</html>

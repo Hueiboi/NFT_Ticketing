@@ -34,7 +34,12 @@ export const theme = extendTheme({
         color: TOKENS.textPrimary,
         fontSize: "16px",
         lineHeight: "24px",
+        overflowX: "hidden",
         WebkitFontSmoothing: "antialiased",
+        WebkitTapHighlightColor: "transparent",
+      },
+      "body": {
+        overscrollBehaviorY: "contain",
       },
       "*::selection": {
         bg: TOKENS.accentPrimary,
@@ -44,6 +49,14 @@ export const theme = extendTheme({
         "0%": { top: "8%" },
         "50%": { top: "88%" },
         "100%": { top: "8%" },
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "*, *::before, *::after": {
+          animationDuration: "0.01ms !important",
+          animationIterationCount: "1 !important",
+          transitionDuration: "0.01ms !important",
+          scrollBehavior: "auto !important",
+        },
       },
     },
   },
