@@ -386,10 +386,21 @@ export function EntryGate({
       )}
 
       {/* Check-in Success Modal (Bước 5) */}
-      <Modal isOpen={!!success} onClose={() => setSuccess(null)} isCentered>
+      <Modal
+        isOpen={!!success}
+        onClose={() => setSuccess(null)}
+        isCentered
+        scrollBehavior="inside"
+        size="md"
+      >
         <ModalOverlay bg="rgba(0, 0, 0, 0.78)" backdropFilter="blur(6px)" />
         <ModalContent
           mx={3}
+          my={{ base: 3, sm: 6 }}
+          maxH={{
+            base: "calc(var(--chakra-vh, 100vh) - 24px)",
+            sm: "calc(var(--chakra-vh, 100vh) - 48px)",
+          }}
           bg="#0c0c0c"
           color="#ffffff"
           border="1px solid"

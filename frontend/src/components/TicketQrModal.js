@@ -106,7 +106,10 @@ export function TicketQrModal({ eventItem, ticket, selectedAddress, onClose }) {
       <ModalContent
         mx={3}
         my={{ base: 3, sm: 6 }}
-        maxH={{ base: "calc(100dvh - 24px)", sm: "calc(100vh - 48px)" }}
+        maxH={{
+          base: "calc(var(--chakra-vh, 100vh) - 24px)",
+          sm: "calc(var(--chakra-vh, 100vh) - 48px)",
+        }}
         bg="#0c0c0c"
         color="#ffffff"
         border="1px solid"

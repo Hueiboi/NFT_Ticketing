@@ -566,7 +566,7 @@ export function Dapp() {
     : "";
 
   return (
-    <Box minH="100vh" bg="#000000" color="#ffffff">
+    <Box minH="100vh" bg="#000000" color="#ffffff" overflowX="clip">
       <Tabs
         index={activeTab}
         onChange={setActiveTab}
